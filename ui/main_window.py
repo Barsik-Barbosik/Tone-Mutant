@@ -1,13 +1,13 @@
-from PySide6.QtGui import QAction
-from ui.i18n import tr
+from PySide6.QtGui import QAction, QActionGroup
+from ui.i18n import tr, is_spanish, save_language
 from functools import partial
 
 from PySide6.QtCore import Qt, QCoreApplication, QSize
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QMainWindow, QSplitter, QStatusBar, QTextBrowser, QWidget, QMenu, QMenuBar, \
-    QToolBar, QCheckBox, QLineEdit, QApplication
+    QToolBar, QCheckBox, QLineEdit, QApplication, QMessageBox
 
-from constants.constants import HOW_TO_SAVE_TONE, CALIBRATION_TONES
+from constants.constants import HOW_TO_SAVE_TONE, CALIBRATION_TONES, CONFIG_FILENAME
 from core import Core
 from models.instrument import Instrument
 from ui.central_widget import CentralWidget
@@ -29,7 +29,7 @@ from utils.utils import resource_path
 class MainWindow(QMainWindow):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Tone Mutant 1.4 · Español · Qt 6")
+        self.setWindowTitle("Tone Mutant 1.4 · Qt 6")
         self.setWindowIcon(QIcon(resource_path("resources/note.png")))
 
         self.status_bar = QStatusBar(self)
@@ -166,7 +166,7 @@ class MainWindow(QMainWindow):
 
         tools_menu.addSeparator()
         experimental_menu = QMenu("&Experimental", self)
-        open_experimental = QAction("Abrir investigación experimental", self)
+        open_experimental = QAction(tr('Open experimental research'), self)
         open_experimental.triggered.connect(lambda: self.central_widget.tab_widget.setCurrentWidget(self.central_widget.experimental_page))
         experimental_menu.addAction(open_experimental)
         if not GuiHelper.has_user_memory():
@@ -180,6 +180,16 @@ class MainWindow(QMainWindow):
             delete_tone_action.setEnabled(False)
             user_tone_manager_action.setEnabled(False)
 
+        language_menu = QMenu(tr("&Language"), self)
+        language_group = QActionGroup(language_menu)
+        language_group.setExclusive(True)
+        for code, label in (("en", "English"), ("es", "Español")):
+            action = QAction(label, language_group)
+            action.setCheckable(True)
+            action.setChecked((code == "es") == is_spanish())
+            action.triggered.connect(partial(self._select_language, code))
+            language_menu.addAction(action)
+        self.menu_bar.addMenu(language_menu)
         self.menu_bar.addMenu(tools_menu)
 
         help_menu = QMenu(tr("&Help"), self)
@@ -193,8 +203,18 @@ class MainWindow(QMainWindow):
 
         self.setMenuBar(self.menu_bar)
 
+    def _select_language(self, language):
+        try:
+            save_language(CONFIG_FILENAME, language)
+        except OSError as error:
+            QMessageBox.warning(self, tr("Unable to save language"), str(error))
+            self.reload_menu_bar()
+            return
+        QMessageBox.information(self, tr("Restart Required"),
+                                tr("Restart the application to apply the language change."))
+
     def create_calibration_tone_menu(self):
-        calibration_tone_menu = QMenu("Tonos de calibración por comprobar", self)
+        calibration_tone_menu = QMenu(tr('Calibration tones to verify'), self)
         calibration_tone_menu.setIcon(QIcon(resource_path("resources/note.png")))
 
         for instrument in CALIBRATION_TONES:
@@ -310,7 +330,7 @@ class MainWindow(QMainWindow):
         self.help_texbox.setHtml(tr(text))
 
     def show_how_to_save_tone(self):
-        self.help_texbox.setHtml("<h2>Guardar y recuperar sonidos</h2><p>En el CT-X800 use Guardar tono (JSON), Ctrl+S, y Abrir tono (JSON), Ctrl+O. El archivo conserva los parámetros y la referencia al tono base.</p><p>La memoria de tonos de usuario corresponde a otros modelos. La exportación TON del CT-X800 sigue en investigación; use los formatos y procedimientos admitidos por su modelo.</p>")
+        self.help_texbox.setHtml(tr('<h2>Saving and restoring tones</h2><p>On the CT-X800 use Save Tone (JSON), Ctrl+S, and Open Tone (JSON), Ctrl+O. The file preserves the parameters and parent tone reference.</p><p>User tone memory applies to other models. CT-X800 TON export remains experimental; use formats and procedures supported by your model.</p>'))
 
     def show_open_json_dialog(self):
         file_name = FileDialogHelper.open_json_dialog(self)

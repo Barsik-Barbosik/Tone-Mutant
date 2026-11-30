@@ -1,5 +1,6 @@
 """Export existing descriptors without importing Qt or opening MIDI devices."""
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -8,6 +9,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from constants import constants
 from models.tone import Tone
 from ui.i18n import tr, parameter_help, module_help
+
+# This catalog intentionally exports Spanish presentation strings.
+os.environ["TONE_MUTANT_LANGUAGE"] = "es"
 
 
 def describe(parameter):

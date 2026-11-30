@@ -2,6 +2,9 @@
 
 Actualizado el 20 de octubre de 2026. Editor MIDI Casio CT-X con interfaz española Qt 6 y soporte experimental CT-X800.
 
+La interfaz ahora usa inglés por defecto. El menú Language permite elegir español o inglés;
+la preferencia se conserva en `config.cfg` y requiere reiniciar.
+
 ## Punto de partida
 
 Repositorio de trabajo: https://github.com/guiador/Tone-Mutant (public). Se conserva el historial y la procedencia; esta organización no convierte los componentes de terceros en código propio.

@@ -20,6 +20,14 @@ class SpanishExperimentalTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
+        cls.language_patch = patch.dict(os.environ, {"TONE_MUTANT_LANGUAGE": "es"})
+        cls.language_patch.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        if hasattr(cls.app, "spanish_translator"):
+            cls.app.removeTranslator(cls.app.spanish_translator)
+        cls.language_patch.stop()
 
     def setUp(self):
         self.patches = [patch("core.MidiService"), patch("core.TyrantMidiService"),

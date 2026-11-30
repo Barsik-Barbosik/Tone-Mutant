@@ -108,6 +108,8 @@ class SettingsWindow(QWidget):
 
     def _apply_settings(self):
         """Apply the settings and update the configuration file."""
+        # Preserve preferences changed while this window was open.
+        self.cfg.read(constants.CONFIG_FILENAME, encoding="utf-8")
         is_synth_model_changed = self.synthesizer_model != self.synthesizer_model_combo.currentData()
         is_expert_mode_changed = (
                 self.is_expert_mode_enabled != self.expert_mode_mapping[self.expert_mode_combo.currentData()])

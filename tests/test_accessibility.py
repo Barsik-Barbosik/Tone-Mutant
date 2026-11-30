@@ -188,6 +188,15 @@ class AccessibilityTests(unittest.TestCase):
         menu = next(menu for menu in menus if menu.title() == tr("&Actions"))
         self.assertEqual([action.text() for action in menu.actions()], [tr(x) for x in ["Refresh", "Generate Tone", "Random Name"]])
 
+    def test_language_menu_has_keyboard_accessible_choices(self):
+        menu = next(action.menu() for action in self.window.menu_bar.actions()
+                    if action.text() == tr("&Language"))
+        actions = menu.actions()
+        self.assertEqual([action.text() for action in actions], ["English", "Español"])
+        self.assertTrue(all(action.isCheckable() for action in actions))
+        self.assertEqual(sum(action.isChecked() for action in actions), 1)
+        self.assertEqual(self.window.central_widget.experimental_page.read_button.text(), "Read selected")
+
     def test_ctx800_disables_user_memory_and_uses_its_tone_list(self):
         from utils.utils import get_all_instruments
         cfg = configparser.ConfigParser()
@@ -223,14 +232,14 @@ class AccessibilityTests(unittest.TestCase):
         panel.tab_widget.setCurrentIndex(0)
         self.window.activateWindow()
         original = next(widget for widget in GuiHelper.layout_widgets(panel.qgrid_layout)
-                        if isinstance(widget, QSpinBox) and widget.accessibleName() == "Volumen")
+                        if isinstance(widget, QSpinBox) and widget.accessibleName() == tr("Volume"))
         original.setFocus()
         self.app.processEvents()
         panel.redraw_main_params_panel()
         self.app.processEvents()
         focused = self.app.focusWidget()
         self.assertIsInstance(focused, QSpinBox)
-        self.assertEqual(focused.accessibleName(), "Volumen")
+        self.assertEqual(focused.accessibleName(), tr("Volume"))
         self.assertIsNot(focused, original)
 
     def test_dsp_state_has_text_accessible_to_screen_readers(self):

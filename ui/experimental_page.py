@@ -23,11 +23,11 @@ class ExperimentalPage(QWidget):
         self.pending = None
         self.observations = {}
         layout = QVBoxLayout(self)
-        intro = QLabel("Investigación del CT-X800: una respuesta de lectura no confirma la función ni el rango de un parámetro.")
+        intro = QLabel(tr("CT-X800 research: a read response does not confirm a parameter's function or range."))
         intro.setWordWrap(True)
         layout.addWidget(intro)
         self.tabs = QTabWidget()
-        self.tabs.setAccessibleName("Secciones de investigación experimental")
+        self.tabs.setAccessibleName(tr('Experimental research sections'))
         layout.addWidget(self.tabs)
         self._create_observations()
         self._create_editors()
@@ -41,9 +41,9 @@ class ExperimentalPage(QWidget):
         page = QWidget()
         layout = QVBoxLayout(page)
         self.table = QTableWidget(126, 5)
-        self.table.setAccessibleName("Parámetros por investigar y lecturas registradas")
-        self.table.setAccessibleDescription("Tabla de solo lectura. Use las flechas para elegir un parámetro y Tab para consultar su valor actual.")
-        self.table.setHorizontalHeaderLabels(["Parámetro", "Bloque", "Datos hexadecimales", "Origen y estado", "Interpretación"])
+        self.table.setAccessibleName(tr('Parameters to investigate and recorded readings'))
+        self.table.setAccessibleDescription(tr('Read-only table. Use the arrow keys to choose a parameter and Tab to read its current value.'))
+        self.table.setHorizontalHeaderLabels([tr('Parameter'), tr('Block'), tr('Hex data'), tr('Source and status'), tr('Interpretation')])
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.setSelectionMode(QAbstractItemView.SingleSelection)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
@@ -63,33 +63,33 @@ class ExperimentalPage(QWidget):
             self.observations[(parameter, 0)] = {"parameter": parameter, "block": 0, "data": values,
                                                 "origin": "captura inicial del 19/10/2026" if entry else "sin consultar"}
             cells = [str(parameter), "0", self._hex(values),
-                     "Captura inicial" if reply else "Sin respuesta en la captura" if entry else "Sin consultar",
-                     known.get(parameter, "Función o escala pendiente de identificar")]
+                     tr('Initial capture') if reply else tr('No response in capture') if entry else tr('Not queried'),
+                     known.get(parameter, tr('Function or scale not yet identified'))]
             for column, text in enumerate(cells):
                 self.table.setItem(row, column, QTableWidgetItem(text))
         self.table.setCurrentCell(0, 0)
         layout.addWidget(self.table)
         buttons = QHBoxLayout()
-        self.read_button = QPushButton("Consultar seleccionado")
-        self.read_button.setAccessibleDescription("Solicita el valor actual del parámetro seleccionado. Esta consulta no escribe valores.")
+        self.read_button = QPushButton(tr('Read selected'))
+        self.read_button.setAccessibleDescription(tr("Reads the selected parameter's current value. This request does not write values."))
         self.read_button.clicked.connect(self.read_selected)
-        save = QPushButton("Guardar instantánea…")
+        save = QPushButton(tr('Save snapshot…'))
         save.clicked.connect(self.save_snapshot)
-        compare = QPushButton("Comparar con instantánea…")
+        compare = QPushButton(tr('Compare with snapshot…'))
         compare.clicked.connect(self.compare_snapshot)
         for button in (self.read_button, save, compare):
             buttons.addWidget(button)
         layout.addLayout(buttons)
         self.result = QTextBrowser()
-        self.result.setAccessibleName("Resultado de la consulta o comparación experimental")
+        self.result.setAccessibleName(tr('Experimental read or comparison result'))
         self.result.setMaximumHeight(130)
-        self.result.setPlainText("Las lecturas iniciales pertenecen a la sesión del 19 de octubre de 2026. Consulte un parámetro para actualizarlo. Puede cambiar un ajuste manualmente en el teclado y comparar instantáneas.")
+        self.result.setPlainText(tr('Initial readings are from the October 19, 2026 session. Read a parameter to update it. You can change a setting on the keyboard and compare snapshots.'))
         layout.addWidget(self.result)
-        self.tabs.addTab(page, "Lecturas e instantáneas")
+        self.tabs.addTab(page, tr('Readings and snapshots'))
 
     @staticmethod
     def _hex(values):
-        return " ".join("{:02X}".format(value) for value in values) if values is not None else "Sin datos"
+        return " ".join("{:02X}".format(value) for value in values) if values is not None else tr('No data')
 
     def _announce(self, text):
         self.result.setPlainText(text)
@@ -102,7 +102,7 @@ class ExperimentalPage(QWidget):
         parameter, block = int(self.table.item(row, 0).text()), int(self.table.item(row, 1).text())
         self.pending = (parameter, block)
         self.read_button.setEnabled(False)
-        self._announce("Consultando el parámetro {} del bloque {}…".format(parameter, block))
+        self._announce(tr('Reading parameter {} in block {}…').format(parameter, block))
         self.timeout_timer.start(1500)
         # The finite list uses the same addresses as the original TON reader.
         length_field = 15 if parameter in (0, 84) else 13 if parameter == 87 else 0
@@ -118,55 +118,55 @@ class ExperimentalPage(QWidget):
         self.observations[(parameter, block)] = {"parameter": parameter, "block": block, "data": list(values),
                                                 "origin": datetime.now(timezone.utc).isoformat()}
         self.table.item(row, 2).setText(self._hex(values))
-        self.table.item(row, 3).setText("Lectura actual")
+        self.table.item(row, 3).setText(tr('Current reading'))
         self.pending = None
         self.read_button.setEnabled(True)
-        self._announce("Parámetro {}: {}. {}".format(parameter, self._hex(values),
-                       "Cambió respecto de la lectura anterior." if old != list(values) else "Sin cambios respecto de la lectura anterior."))
+        self._announce(tr('Parameter {}: {}. {}').format(parameter, self._hex(values),
+                       tr('Changed since the previous reading.') if old != list(values) else tr('Unchanged since the previous reading.')))
 
     def _read_timeout(self):
         if self.pending:
             parameter, block = self.pending
-            self.table.item(self.row_for[self.pending], 3).setText("Sin respuesta en 1,5 segundos")
+            self.table.item(self.row_for[self.pending], 3).setText(tr('No response within 1.5 seconds'))
             self.pending = None
             self.read_button.setEnabled(True)
-            self._announce("El parámetro {} no respondió dentro del plazo. Esto no confirma que no exista.".format(parameter))
+            self._announce(tr('Parameter {} did not respond in time. This does not confirm it is unavailable.').format(parameter))
 
     def snapshot(self):
         return {"format": "ToneMutant experimental v1", "model": self.core.tone.synthesizer_model,
                 "values": list(self.observations.values())}
 
     def save_snapshot(self):
-        filename, _ = QFileDialog.getSaveFileName(self, "Guardar instantánea experimental", "instantanea.json", "Archivos JSON (*.json)")
+        filename, _ = QFileDialog.getSaveFileName(self, tr('Save experimental snapshot'), "instantanea.json", tr('JSON files (*.json)'))
         if filename:
             try:
                 Path(filename).write_text(json.dumps(self.snapshot(), ensure_ascii=False, indent=2), encoding="utf-8")
-                self._announce("Instantánea guardada.")
+                self._announce(tr('Snapshot saved.'))
             except OSError as error:
-                QMessageBox.warning(self, "No se pudo guardar", str(error))
+                QMessageBox.warning(self, tr('Could not save'), str(error))
 
     def compare_snapshot(self):
-        filename, _ = QFileDialog.getOpenFileName(self, "Comparar con instantánea experimental", "", "Archivos JSON (*.json)")
+        filename, _ = QFileDialog.getOpenFileName(self, tr('Compare with experimental snapshot'), "", tr('JSON files (*.json)'))
         if filename:
             try:
                 data = json.loads(Path(filename).read_text(encoding="utf-8"))
                 if data.get("format") != "ToneMutant experimental v1":
-                    raise ValueError("El archivo no es una instantánea experimental de Tone Mutant.")
+                    raise ValueError(tr('The file is not a Tone Mutant experimental snapshot.'))
                 differences = []
                 for old in data["values"]:
                     key = (old["parameter"], old["block"])
                     current = self.observations.get(key)
                     if current and current["data"] != old["data"]:
-                        differences.append("Parámetro {}, bloque {}: {} → {}".format(*key, self._hex(old["data"]), self._hex(current["data"])))
-                self._announce("\n".join(differences) if differences else "No hay diferencias con la instantánea seleccionada.")
+                        differences.append(tr('Parameter {}, block {}: {} → {}').format(*key, self._hex(old["data"]), self._hex(current["data"])))
+                self._announce("\n".join(differences) if differences else tr('No differences from the selected snapshot.'))
             except (OSError, ValueError, KeyError, TypeError) as error:
-                QMessageBox.warning(self, "No se pudo comparar", str(error))
+                QMessageBox.warning(self, tr('Could not compare'), str(error))
 
     def _create_editors(self):
         page = QWidget()
         layout = QVBoxLayout(page)
-        self.enable_editing = QCheckBox("Habilitar edición de controles en investigación")
-        self.enable_editing.setAccessibleDescription("Activa los parámetros heredados cuya función o escala aún no se ha comprobado en el CT-X800. Las direcciones sin identificar siguen siendo de solo lectura.")
+        self.enable_editing = QCheckBox(tr('Enable editing of controls under investigation'))
+        self.enable_editing.setAccessibleDescription(tr('Enables inherited parameters whose function or scale has not been verified on the CT-X800. Unidentified addresses remain read-only.'))
         layout.addWidget(self.enable_editing)
         self.editors = QWidget()
         self.editor_grid = QGridLayout(self.editors)
@@ -175,18 +175,18 @@ class ExperimentalPage(QWidget):
         self.enable_editing.toggled.connect(self.editors.setEnabled)
         self.refresh_editors()
         effects = QHBoxLayout()
-        label = QLabel("Efecto experimental:")
+        label = QLabel(tr('Experimental effect:'))
         self.effect_combo = QComboBox()
-        self.effect_combo.setAccessibleName("Efecto DSP experimental")
+        self.effect_combo.setAccessibleName(tr('Experimental DSP effect'))
         for module in constants.ALL_DSP_MODULES:
             if "(hidden)" in module.name:
                 self.effect_combo.addItem(tr(module.name), module.id)
         label.setBuddy(self.effect_combo)
         self.layer_combo = QComboBox()
-        self.layer_combo.setAccessibleName("Ranura DSP para el efecto experimental")
+        self.layer_combo.setAccessibleName(tr('DSP slot for the experimental effect'))
         for index in range(4):
             self.layer_combo.addItem("DSP {}".format(index + 1), index)
-        self.apply_effect = QPushButton("Aplicar efecto experimental")
+        self.apply_effect = QPushButton(tr('Apply experimental effect'))
         self.apply_effect.setEnabled(False)
         self.enable_editing.toggled.connect(self.apply_effect.setEnabled)
         self.apply_effect.clicked.connect(self._apply_effect)
@@ -194,7 +194,7 @@ class ExperimentalPage(QWidget):
             effects.addWidget(widget)
         layout.addLayout(effects)
         layout.addStretch()
-        self.tabs.addTab(page, "Controles en investigación")
+        self.tabs.addTab(page, tr('Controls under investigation'))
 
     def refresh_editors(self):
         GuiHelper.clear_layout(self.editor_grid)
@@ -212,14 +212,6 @@ class ExperimentalPage(QWidget):
 
     def _create_questions(self):
         questions = QTextBrowser()
-        questions.setAccessibleName("Preguntas pendientes de investigación del CT-X800")
-        questions.setHtml("""<h2>Preguntas de investigación</h2>
-        <p><b>Direcciones sin identificar.</b> ¿Qué cambia al modificar manualmente un único ajuste del teclado? Compare lecturas antes y después. Una respuesta no confirma una función audible.</p>
-        <p><b>Parámetros 100, 101 y 106.</b> Devuelven cinco bytes. Su significado, escala y posibilidad de escritura no están confirmados.</p>
-        <p><b>Ataque y liberación.</b> La tabla de conversión procede del proyecto original. Falta contrastarla con ajustes manuales conocidos del CT-X800.</p>
-        <p><b>Ranuras DSP.</b> Las cuatro ranuras responden, pero eso no demuestra que el CT-X800 procese cuatro efectos simultáneos.</p>
-        <p><b>Efectos heredados ocultos.</b> Chorus múltiple, cuerpo de piano y cuerpo hueco necesitan comprobación auditiva y de rangos.</p>
-        <p><b>Tablas de ondas, timbres A/B y eventos.</b> Leer sus valores no confirma que los cambios se apliquen en tiempo real.</p>
-        <p><b>Direcciones 200 a 202.</b> No respondieron en la captura inicial. Pueden requerir otra categoría, memoria, bloque o contexto.</p>
-        <p><b>Reglas de esta sección.</b> Las direcciones sin identificar solo se consultan. Los controles heredados requieren habilitar su edición expresamente. Las instantáneas experimentales no se cargan como tonos.</p>""")
-        self.tabs.addTab(questions, "Preguntas pendientes")
+        questions.setAccessibleName(tr('Open CT-X800 research questions'))
+        questions.setHtml(tr('<h2>Research questions</h2>\n        <p><b>Unidentified addresses.</b> What changes when one keyboard setting is changed manually? Compare readings before and after. A response does not confirm an audible function.</p>\n        <p><b>Parameters 100, 101 and 106.</b> These return five bytes. Their meaning, scale and writable status are unconfirmed.</p>\n        <p><b>Attack and release.</b> The conversion table comes from the original project and needs comparison with known manual CT-X800 settings.</p>\n        <p><b>DSP slots.</b> Four slots respond, but this does not demonstrate that the CT-X800 processes four effects at once.</p>\n        <p><b>Hidden inherited effects.</b> Multiple chorus, piano body and hollow body need listening and range verification.</p>\n        <p><b>Wave tables, A/B timbres and events.</b> Reading values does not establish that changes apply in real time.</p>\n        <p><b>Addresses 200–202.</b> These did not respond in the initial capture. They may require another category, memory, block or context.</p>\n        <p><b>Section rules.</b> Unidentified addresses are read-only. Inherited controls require explicit editing enablement. Experimental snapshots cannot be loaded as tones.</p>'))
+        self.tabs.addTab(questions, tr('Open questions'))

@@ -1,6 +1,8 @@
 # Tone Mutant 1.4 — Español y Qt 6
 
 Versión local para NVDA y CT-X800: Python 3.12, Qt 6.10.3 y rtmidi2 1.5.0.
+The interface defaults to English. Use the **Language** menu to select English or Español;
+restart the application to apply the selection. The preference is saved in `config.cfg`.
 Consulte [ACCESIBILIDAD.md](ACCESIBILIDAD.md) para ejecutar, compilar y revisar las pruebas.
 La documentación original que sigue describe la versión anterior.
 **Tone Mutant** is a tone editing tool designed for Casio CT-X series keyboards.

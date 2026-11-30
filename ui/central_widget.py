@@ -187,7 +187,7 @@ class CentralWidget(QWidget):
             self.core.show_status_msg("Tone information in JSON-format", 3000)
             self.json_view_tab_textbox.setPlainText(self.get_json())
         elif current_tab_name == TabName.EXPERIMENTAL:
-            self.core.show_status_msg("Investigación experimental: consulte valores, guarde instantáneas y revise las preguntas pendientes.", 6000)
+            self.core.show_status_msg(tr('Experimental research: read values, save snapshots and review open questions.'), 6000)
 
         self.update_help_text_panel()
 
@@ -212,21 +212,21 @@ class CentralWidget(QWidget):
         name = self.get_current_tab_name()
         parameters = []
         if name == TabName.MAIN_PARAMETERS:
-            text = "<h2>Parámetros principales</h2><p>Ajustes del tono actual. Use Tab para recorrer los controles.</p>"
+            text = tr('<h2>Main parameters</h2><p>Settings for the current tone. Use Tab to navigate the controls.</p>')
             parameters = self.core.tone.main_parameter_list
         elif name == TabName.ADVANCED_PARAMETERS:
-            text = "<h2>Parámetros avanzados</h2><p>La ruta de salida permite enviar la señal directamente o a través del efecto DSP. Los controles aún por comprobar están en Experimental.</p>"
+            text = tr('<h2>Advanced parameters</h2><p>The output route sends the signal directly or through the DSP effect. Controls awaiting verification are under Experimental.</p>')
             parameters = [p for p in self.core.tone.advanced_parameter_list if p.param_number in DOCUMENTED_ADVANCED]
         elif name == TabName.JSON:
-            text = "<h2>Tono en formato JSON</h2><p>Vista de solo lectura de los datos del tono. Los identificadores internos se conservan para mantener la compatibilidad con archivos existentes.</p>"
+            text = tr('<h2>Tone in JSON format</h2><p>Read-only tone data. Internal identifiers are retained for compatibility with existing files.</p>')
         elif name == TabName.EXPERIMENTAL:
-            text = "<h2>Investigación experimental</h2><p>Abra las subsecciones Lecturas e instantáneas, Controles en investigación y Preguntas pendientes. F8 permite leer el último resultado.</p>"
+            text = tr('<h2>Experimental research</h2><p>Open Readings and snapshots, Controls under investigation, or Open questions. Press F8 to read the latest result.</p>')
         elif self.current_dsp_page is not None and self.current_dsp_page.dsp_module is not None:
             module = self.current_dsp_page.dsp_module
             text = "<h2>" + tr(module.name) + "</h2><p>" + module_help(module) + "</p>"
             parameters = module.dsp_parameter_list
         else:
-            text = "<p>No hay un efecto DSP seleccionado.</p>"
+            text = tr('<p>No DSP effect is selected.</p>')
         from html import escape
         for parameter in parameters:
             text += "<p><b>" + escape(tr(parameter.name)) + "</b><br/>" + escape(parameter_help(parameter)) + "</p>"

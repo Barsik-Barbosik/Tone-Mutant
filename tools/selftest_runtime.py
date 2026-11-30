@@ -10,7 +10,7 @@ def run_selftest(output):
     import rtmidi2
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
-    from ui.i18n import install_qt_spanish
+    from ui.i18n import install_qt_spanish, is_spanish
     from ui.main_window import MainWindow
     from utils.utils import resource_path
 
@@ -26,7 +26,10 @@ def run_selftest(output):
     rtmidi2.MidiIn = rtmidi2.MidiOut = NoMidi
     try:
         app = QApplication.instance() or QApplication([])
-        report["qt_spanish"] = install_qt_spanish(app)
+        spanish = is_spanish()
+        report["language"] = "es" if spanish else "en"
+        if spanish:
+            report["qt_spanish"] = install_qt_spanish(app)
         app.setStyleSheet(Path(resource_path("resources/style.qss")).read_text(encoding="utf-8"))
         window = MainWindow()
         window.resize(1280, 800)
@@ -36,10 +39,11 @@ def run_selftest(output):
             try:
                 panel = window.central_widget
                 tabs = [panel.tab_widget.tabText(i) for i in range(panel.tab_widget.count())]
-                assert tabs[0] == "Principales" and tabs[-1] == "Experimental", tabs
+                assert tabs[0] == ("Principales" if spanish else "Main Params") and tabs[-1] == "Experimental", tabs
                 assert Path(resource_path("captures/ctx800-survey-20261019.json")).is_file()
                 assert not NoMidi.sent
-                assert report["qt_spanish"]
+                if spanish:
+                    assert report["qt_spanish"]
                 report.update(ok=True, tabs=tabs, midi_messages_sent=len(NoMidi.sent),
                               experimental_rows=panel.experimental_page.table.rowCount())
             except Exception:

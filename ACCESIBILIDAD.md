@@ -4,6 +4,10 @@ Versión local del 19 de octubre de 2026, basada en Tone Mutant 1.3.3.
 
 ## Ejecutar
 
+La interfaz se inicia en inglés por defecto. El menú **Language / Idioma** permite
+elegir English o Español; la selección se guarda en `config.cfg` y se aplica al reiniciar.
+Las instrucciones de esta guía describen la interfaz al seleccionar Español.
+
 En esta máquina abra `Iniciar Tone Mutant.cmd`. El entorno local está preparado
 con Python 3.12, PySide6/Qt 6.10.3 y rtmidi2 1.5.0. Instale las dependencias
 de `requirements-desktop.txt` en un entorno nuevo antes de ejecutar esta revisión.

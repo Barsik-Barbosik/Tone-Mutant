@@ -75,7 +75,7 @@ class RequestParameterWindow(QWidget):
         ]:
             field.setAccessibleName(tr(name))
             validator = field.validator()
-            field.setAccessibleDescription("Número entero de {} a {}.".format(validator.bottom(), validator.top()))
+            field.setAccessibleDescription(tr('Integer from {} to {}.').format(validator.bottom(), validator.top()))
 
         label = QLabel(tr("The result will appear in the 'Log' tab."))
         label.setAlignment(QtCore.Qt.AlignCenter)

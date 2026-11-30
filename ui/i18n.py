@@ -1,6 +1,7 @@
 """Spanish presentation strings. Protocol names and JSON keys remain stable."""
 import re
-from functools import lru_cache
+import os
+import configparser
 
 STRINGS = {
     "Pure sine note": "Nota senoidal pura", "Pure sine note (variation)": "Nota senoidal pura, variante", "Pure sine at precisely 1kHz": "Nota senoidal pura de exactamente 1 kHz", "Pure sine at precisely 1kHz (variation)": "Nota senoidal pura de 1 kHz, variante", "White noise": "Ruido blanco", "Pink noise": "Ruido rosa", "Pure sine swept through all octaves": "Barrido senoidal de todas las octavas", "Pure sine swept through multiple octaves": "Barrido senoidal de varias octavas", "Pure sine swept through one octave": "Barrido senoidal de una octava", "No-frills piano sound": "Sonido de piano sencillo", "Spoken digits 1-5": "Voz que pronuncia los números del 1 al 5",
@@ -130,11 +131,51 @@ _FRAGMENTS = re.compile("|".join(
     for source in sorted(STRINGS, key=len, reverse=True) if len(source) >= 3))
 
 
-@lru_cache(maxsize=8192)
+STRINGS.update({"CT-X800 research: a read response does not confirm a parameter's function or range.": 'Investigación del CT-X800: una respuesta de lectura no confirma la función ni el rango de un parámetro.', 'Experimental research sections': 'Secciones de investigación experimental', 'Parameters to investigate and recorded readings': 'Parámetros por investigar y lecturas registradas', 'Read-only table. Use the arrow keys to choose a parameter and Tab to read its current value.': 'Tabla de solo lectura. Use las flechas para elegir un parámetro y Tab para consultar su valor actual.', 'Parameter': 'Parámetro', 'Block': 'Bloque', 'Hex data': 'Datos hexadecimales', 'Source and status': 'Origen y estado', 'Interpretation': 'Interpretación', 'Initial capture': 'Captura inicial', 'No response in capture': 'Sin respuesta en la captura', 'Not queried': 'Sin consultar', 'Function or scale not yet identified': 'Función o escala pendiente de identificar', 'Read selected': 'Consultar seleccionado', "Reads the selected parameter's current value. This request does not write values.": 'Solicita el valor actual del parámetro seleccionado. Esta consulta no escribe valores.', 'Save snapshot…': 'Guardar instantánea…', 'Compare with snapshot…': 'Comparar con instantánea…', 'Experimental read or comparison result': 'Resultado de la consulta o comparación experimental', 'Initial readings are from the October 19, 2026 session. Read a parameter to update it. You can change a setting on the keyboard and compare snapshots.': 'Las lecturas iniciales pertenecen a la sesión del 19 de octubre de 2026. Consulte un parámetro para actualizarlo. Puede cambiar un ajuste manualmente en el teclado y comparar instantáneas.', 'Readings and snapshots': 'Lecturas e instantáneas', 'No data': 'Sin datos', 'Reading parameter {} in block {}…': 'Consultando el parámetro {} del bloque {}…', 'Current reading': 'Lectura actual', 'Parameter {}: {}. {}': 'Parámetro {}: {}. {}', 'Changed since the previous reading.': 'Cambió respecto de la lectura anterior.', 'Unchanged since the previous reading.': 'Sin cambios respecto de la lectura anterior.', 'No response within 1.5 seconds': 'Sin respuesta en 1,5 segundos', 'Parameter {} did not respond in time. This does not confirm it is unavailable.': 'El parámetro {} no respondió dentro del plazo. Esto no confirma que no exista.', 'Save experimental snapshot': 'Guardar instantánea experimental', 'JSON files (*.json)': 'Archivos JSON (*.json)', 'Snapshot saved.': 'Instantánea guardada.', 'Could not save': 'No se pudo guardar', 'Compare with experimental snapshot': 'Comparar con instantánea experimental', 'The file is not a Tone Mutant experimental snapshot.': 'El archivo no es una instantánea experimental de Tone Mutant.', 'Parameter {}, block {}: {} → {}': 'Parámetro {}, bloque {}: {} → {}', 'No differences from the selected snapshot.': 'No hay diferencias con la instantánea seleccionada.', 'Could not compare': 'No se pudo comparar', 'Enable editing of controls under investigation': 'Habilitar edición de controles en investigación', 'Enables inherited parameters whose function or scale has not been verified on the CT-X800. Unidentified addresses remain read-only.': 'Activa los parámetros heredados cuya función o escala aún no se ha comprobado en el CT-X800. Las direcciones sin identificar siguen siendo de solo lectura.', 'Experimental effect:': 'Efecto experimental:', 'Experimental DSP effect': 'Efecto DSP experimental', 'DSP slot for the experimental effect': 'Ranura DSP para el efecto experimental', 'Apply experimental effect': 'Aplicar efecto experimental', 'Controls under investigation': 'Controles en investigación', 'Open CT-X800 research questions': 'Preguntas pendientes de investigación del CT-X800', 'Open questions': 'Preguntas pendientes'})
+
+STRINGS.update({'Open experimental research': 'Abrir investigación experimental', 'Calibration tones to verify': 'Tonos de calibración por comprobar', '<h2>Saving and restoring tones</h2><p>On the CT-X800 use Save Tone (JSON), Ctrl+S, and Open Tone (JSON), Ctrl+O. The file preserves the parameters and parent tone reference.</p><p>User tone memory applies to other models. CT-X800 TON export remains experimental; use formats and procedures supported by your model.</p>': '<h2>Guardar y recuperar sonidos</h2><p>En el CT-X800 use Guardar tono (JSON), Ctrl+S, y Abrir tono (JSON), Ctrl+O. El archivo conserva los parámetros y la referencia al tono base.</p><p>La memoria de tonos de usuario corresponde a otros modelos. La exportación TON del CT-X800 sigue en investigación; use los formatos y procedimientos admitidos por su modelo.</p>', 'Experimental research: read values, save snapshots and review open questions.': 'Investigación experimental: consulte valores, guarde instantáneas y revise las preguntas pendientes.', '<h2>Main parameters</h2><p>Settings for the current tone. Use Tab to navigate the controls.</p>': '<h2>Parámetros principales</h2><p>Ajustes del tono actual. Use Tab para recorrer los controles.</p>', '<h2>Advanced parameters</h2><p>The output route sends the signal directly or through the DSP effect. Controls awaiting verification are under Experimental.</p>': '<h2>Parámetros avanzados</h2><p>La ruta de salida permite enviar la señal directamente o a través del efecto DSP. Los controles aún por comprobar están en Experimental.</p>', '<h2>Tone in JSON format</h2><p>Read-only tone data. Internal identifiers are retained for compatibility with existing files.</p>': '<h2>Tono en formato JSON</h2><p>Vista de solo lectura de los datos del tono. Los identificadores internos se conservan para mantener la compatibilidad con archivos existentes.</p>', '<h2>Experimental research</h2><p>Open Readings and snapshots, Controls under investigation, or Open questions. Press F8 to read the latest result.</p>': '<h2>Investigación experimental</h2><p>Abra las subsecciones Lecturas e instantáneas, Controles en investigación y Preguntas pendientes. F8 permite leer el último resultado.</p>', '<p>No DSP effect is selected.</p>': '<p>No hay un efecto DSP seleccionado.</p>', 'Integer from {} to {}.': 'Número entero de {} a {}.', '<h2>Research questions</h2>\n        <p><b>Unidentified addresses.</b> What changes when one keyboard setting is changed manually? Compare readings before and after. A response does not confirm an audible function.</p>\n        <p><b>Parameters 100, 101 and 106.</b> These return five bytes. Their meaning, scale and writable status are unconfirmed.</p>\n        <p><b>Attack and release.</b> The conversion table comes from the original project and needs comparison with known manual CT-X800 settings.</p>\n        <p><b>DSP slots.</b> Four slots respond, but this does not demonstrate that the CT-X800 processes four effects at once.</p>\n        <p><b>Hidden inherited effects.</b> Multiple chorus, piano body and hollow body need listening and range verification.</p>\n        <p><b>Wave tables, A/B timbres and events.</b> Reading values does not establish that changes apply in real time.</p>\n        <p><b>Addresses 200–202.</b> These did not respond in the initial capture. They may require another category, memory, block or context.</p>\n        <p><b>Section rules.</b> Unidentified addresses are read-only. Inherited controls require explicit editing enablement. Experimental snapshots cannot be loaded as tones.</p>': '<h2>Preguntas de investigación</h2>\n        <p><b>Direcciones sin identificar.</b> ¿Qué cambia al modificar manualmente un único ajuste del teclado? Compare lecturas antes y después. Una respuesta no confirma una función audible.</p>\n        <p><b>Parámetros 100, 101 y 106.</b> Devuelven cinco bytes. Su significado, escala y posibilidad de escritura no están confirmados.</p>\n        <p><b>Ataque y liberación.</b> La tabla de conversión procede del proyecto original. Falta contrastarla con ajustes manuales conocidos del CT-X800.</p>\n        <p><b>Ranuras DSP.</b> Las cuatro ranuras responden, pero eso no demuestra que el CT-X800 procese cuatro efectos simultáneos.</p>\n        <p><b>Efectos heredados ocultos.</b> Chorus múltiple, cuerpo de piano y cuerpo hueco necesitan comprobación auditiva y de rangos.</p>\n        <p><b>Tablas de ondas, timbres A/B y eventos.</b> Leer sus valores no confirma que los cambios se apliquen en tiempo real.</p>\n        <p><b>Direcciones 200 a 202.</b> No respondieron en la captura inicial. Pueden requerir otra categoría, memoria, bloque o contexto.</p>\n        <p><b>Reglas de esta sección.</b> Las direcciones sin identificar solo se consultan. Los controles heredados requieren habilitar su edición expresamente. Las instantáneas experimentales no se cargan como tonos.</p>'})
+
+
+_language = "en"
+STRINGS.update({
+    "&Language": "&Idioma",
+    "Unable to save language": "No se pudo guardar el idioma",
+    "Restart the application to apply the language change.": "Reinicie la aplicación para aplicar el cambio de idioma.",
+})
+
+
+def load_language(path):
+    global _language
+    config = configparser.ConfigParser()
+    config.read(path, encoding="utf-8")
+    value = config.get("Interface", "Language", fallback="en").lower()
+    _language = value if value in ("en", "es") else "en"
+    return _language
+
+
+def save_language(path, language):
+    if language not in ("en", "es"):
+        raise ValueError("Unsupported language")
+    config = configparser.ConfigParser()
+    config.read(path, encoding="utf-8")
+    if not config.has_section("Interface"):
+        config.add_section("Interface")
+    config.set("Interface", "Language", language)
+    with open(path, "w", encoding="utf-8") as output:
+        config.write(output)
+
+
+def is_spanish():
+    language = os.environ.get("TONE_MUTANT_LANGUAGE", _language)
+    return language.lower().split("_")[0].split("-")[0] == "es"
+
+
 def tr(text):
     if text is None:
         return ""
     text = str(text)
+    if not is_spanish():
+        return text
     if text in STRINGS:
         return STRINGS[text]
     stripped = text.strip()
@@ -146,6 +187,8 @@ def tr(text):
 
 def parameter_help(parameter):
     description = (parameter.description or "").strip()
+    if not is_spanish():
+        return description or "Adjust {} using the values available in this control.".format(parameter.name)
     if description in STRINGS:
         return tr(description)
     return "Ajuste de {}. Consulte los valores disponibles en este control.".format(tr(parameter.name).lower())
@@ -167,6 +210,8 @@ def install_qt_spanish(app):
 
 
 def module_help(module):
+    if not is_spanish():
+        return module.description or "Audio processing: {}. Adjust its parameters with the controls.".format(module.name)
     descriptions = {
         "Compressor": "Reduce las variaciones de nivel de la señal de entrada.",
         "Limiter": "Limita la señal para que no supere un nivel determinado.",
