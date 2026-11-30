@@ -5,7 +5,8 @@ Versión local del 19 de octubre de 2026, basada en Tone Mutant 1.3.3.
 ## Ejecutar
 
 En esta máquina abra `Iniciar Tone Mutant.cmd`. El entorno local está preparado
-con Python 3.12.14, PySide6/Qt 6.10.3 y python-rtmidi 1.5.8.
+con Python 3.12, PySide6/Qt 6.10.3 y rtmidi2 1.5.0. Instale las dependencias
+de `requirements-desktop.txt` en un entorno nuevo antes de ejecutar esta revisión.
 
 Para otra máquina Windows 10/11 de 64 bits, extraiga el ZIP
 `dist/ToneMutant-ES-Windows-x64.zip` y abra `ToneMutant-ES.exe`.
@@ -90,7 +91,7 @@ no se seleccionan automáticamente.
 
 ## Verificación
 
-La suite actual pasa **52 pruebas automatizadas**: accesibilidad de controles,
+La suite incluye pruebas automatizadas de accesibilidad de controles,
 traducción, identificadores estables de pestañas/JSON, límites por modelo,
 protocolo MIDI, conversiones, integridad de archivos TON, consultas experimentales,
 instantáneas y separación de la edición experimental. La captura real se reproduce
@@ -136,7 +137,7 @@ cualquier excepción o fallo nativo que vuelva a ocurrir.
 
 ## Código y compilación
 
-`requirements-desktop.txt` conserva las dependencias del entorno comprobado.
+`requirements-desktop.txt` declara las dependencias de esta revisión.
 `requirements-build.txt` añade PyInstaller. En un entorno Python 3.12 de Windows
 con esas dependencias, `python tools/build_portable.py` construye el ejecutable,
 copia fuentes y licencias, genera el ZIP y calcula su SHA-256. No necesita Git

@@ -110,10 +110,10 @@ class AccessibilityTests(unittest.TestCase):
 
     def test_all_dialog_inputs_have_explicit_names(self):
         windows = []
-        with patch("ui.settings_window.rtmidi.MidiIn") as midi_in, \
-             patch("ui.settings_window.rtmidi.MidiOut") as midi_out:
-            midi_in.return_value.get_ports.return_value = []
-            midi_out.return_value.get_ports.return_value = []
+        with patch("ui.settings_window.rtmidi2.MidiIn") as midi_in, \
+             patch("ui.settings_window.rtmidi2.MidiOut") as midi_out:
+            midi_in.return_value.ports = []
+            midi_out.return_value.ports = []
             for constructor in (SettingsWindow, UploadToneWindow, RenameToneWindow,
                                 DeleteToneWindow, RequestParameterWindow):
                 dialog = constructor(self.window)

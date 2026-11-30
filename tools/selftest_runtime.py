@@ -7,7 +7,7 @@ import traceback
 
 def run_selftest(output):
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
-    import rtmidi
+    import rtmidi2
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
     from ui.i18n import install_qt_spanish
@@ -16,16 +16,14 @@ def run_selftest(output):
 
     class NoMidi:
         sent = []
-        def get_ports(self): return []
-        def get_port_count(self): return 0
-        def is_port_open(self): return False
+        ports = []
+        callback = None
         def close_port(self): pass
-        def delete(self): pass
         def send_message(self, message): self.sent.append(message)
 
     report = {"ok": False, "hardware": "simulated; no actual MIDI ports"}
-    original_in, original_out = rtmidi.MidiIn, rtmidi.MidiOut
-    rtmidi.MidiIn = rtmidi.MidiOut = NoMidi
+    original_in, original_out = rtmidi2.MidiIn, rtmidi2.MidiOut
+    rtmidi2.MidiIn = rtmidi2.MidiOut = NoMidi
     try:
         app = QApplication.instance() or QApplication([])
         report["qt_spanish"] = install_qt_spanish(app)
@@ -55,6 +53,6 @@ def run_selftest(output):
     except Exception:
         report["error"] = traceback.format_exc()
     finally:
-        rtmidi.MidiIn, rtmidi.MidiOut = original_in, original_out
+        rtmidi2.MidiIn, rtmidi2.MidiOut = original_in, original_out
         Path(output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return 0 if report["ok"] else 1

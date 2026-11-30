@@ -113,7 +113,7 @@ class ProtocolTests(unittest.TestCase):
         messages += [[rng.randrange(256) for _ in range(rng.randrange(65))] for _ in range(4000)]
         with patch("services.midi_service.time.sleep"):
             for message in messages:
-                service.process_message((message, 0), None)
+                service.process_message(message, 0)
         service.core.process_parameter_response.assert_not_called()
         service.core.process_tone_name_response.assert_not_called()
 
@@ -125,7 +125,7 @@ class ProtocolTests(unittest.TestCase):
         foreign = reply[:]
         foreign[2] = 0x20
         for message in (request, foreign, reply[:-2] + [0xF7]):
-            service.process_message((message, 0), None)
+            service.process_message(message, 0)
         service.core.process_parameter_response.assert_not_called()
 
     def test_bulk_sysex_roundtrip_and_crc(self):
@@ -200,7 +200,7 @@ class ProtocolTests(unittest.TestCase):
         for received in data["received"]:
             message = list(bytes.fromhex(received["hex"]))
             self.assertEqual(parse_reply(message), received["reply"])
-            service.process_message((message, 0), None)
+            service.process_message(message, 0)
         service.core.process_tone_name_response.assert_called_once()
         self.assertGreater(service.core.process_parameter_response.call_count, 20)
 
@@ -216,7 +216,7 @@ class ProtocolTests(unittest.TestCase):
             service = fake_service()
             service.core = window.core
             for received in data["received"]:
-                service.process_message((list(bytes.fromhex(received["hex"])), 0), None)
+                service.process_message(list(bytes.fromhex(received["hex"])), 0)
             app.processEvents()
             tone = window.core.tone
             parameters = tone.main_parameter_list + tone.advanced_parameter_list

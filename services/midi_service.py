@@ -3,7 +3,7 @@ import threading
 import time
 from collections import deque
 
-import rtmidi
+import rtmidi2
 from PySide6.QtCore import QReadWriteLock, QObject, QThread
 
 from constants import constants
@@ -78,8 +78,9 @@ class MidiService:
             self.open_midi_ports()
 
     def open_midi_ports(self):
-        self.midi_in = rtmidi.MidiIn()
-        self.midi_out = rtmidi.MidiOut()
+        self.close_midi_ports()
+        self.midi_in = rtmidi2.MidiIn()
+        self.midi_out = rtmidi2.MidiOut()
 
         cfg = configparser.ConfigParser()
         cfg.read(constants.CONFIG_FILENAME)
@@ -87,29 +88,33 @@ class MidiService:
         self.output_name = cfg.get("Midi", "OutPort", fallback=DEFAULT_MIDI_OUT_PORT)
         self.channel = DEFAULT_MIDI_CHANNEL
 
-        for i in range(self.midi_out.get_port_count()):
-            if self.output_name == self.midi_out.get_port_name(i):
+        for i, name in enumerate(self.midi_out.ports):
+            if self.output_name == name:
                 self.midi_out.open_port(port=i)
-        for i in range(self.midi_in.get_port_count()):
-            if self.input_name == self.midi_in.get_port_name(i):
-                self.midi_in.ignore_types(sysex=False, timing=True, active_sense=True)
+                self.output_open = True
+                break
+        for i, name in enumerate(self.midi_in.ports):
+            if self.input_name == name:
+                self.midi_in.ignore_types(midi_sysex=False, midi_time=True, midi_sense=True)
                 self.midi_in.open_port(port=i)
-                self.midi_in.set_callback(self.process_message)
+                self.midi_in.callback = self.process_message
+                self.input_open = True
+                break
 
     def close_midi_ports(self):
-        for port in (self.midi_in, self.midi_out):
-            if port is not None:
-                if hasattr(port, "cancel_callback"):
-                    port.cancel_callback()
-                port.close_port()
-                port.delete()
+        if self.midi_in is not None:
+            self.midi_in.callback = None
+            self.midi_in.close_port()
+        if self.midi_out is not None:
+            self.midi_out.close_port()
         self.midi_in = self.midi_out = None
+        self.input_open = self.output_open = False
 
     def check_and_reopen_midi_ports(self):
-        if self.midi_out is None or self.midi_in is None or not self.midi_out.is_port_open() or not self.midi_in.is_port_open():
+        if not self.output_open or not self.input_open:
             self.close_midi_ports()
             self.open_midi_ports()
-        if not self.midi_out.is_port_open() or not self.midi_in.is_port_open():
+        if not self.output_open or not self.input_open:
             raise Exception("Unable to open MIDI port. Please check the MIDI settings.")
 
     def provide_midi_ports(self):
@@ -122,7 +127,7 @@ class MidiService:
             self.check_and_reopen_midi_ports()
             self.core.log("[MIDI OUT]\n" + format_as_nice_hex(sysex_hex_str))
             self.active_sync_job_count = self.active_sync_job_count + 1
-            self.midi_out.send_message(bytearray(bytes.fromhex(sysex_hex_str)))
+            self.midi_out.send_message(list(bytes.fromhex(sysex_hex_str)))
         except Exception as e:
             self.core.show_error_msg(str(e))
         finally:
@@ -137,7 +142,7 @@ class MidiService:
             line_break = "\n" if msg_hex is not None and msg_hex.startswith("F0") else ""
             self.core.log("[MIDI OUT]" + line_break + msg_hex)
             self.active_sync_job_count = self.active_sync_job_count + 1
-            self.midi_out.send_message(bytearray(bytes.fromhex(msg_str)))
+            self.midi_out.send_message(list(bytes.fromhex(msg_str)))
         except Exception as e:
             self.core.show_error_msg(str(e))
         finally:
@@ -196,15 +201,15 @@ class MidiService:
         msg_end = "57 00 00 00" + size + "F7"
         self.send_sysex(msg_start + msg_block0 + msg_end)
 
-    def process_message(self, message, _):
+    def process_message(self, message, timestamp):
         if isinstance(self.core, QObject):
             if self.core._closing:
                 return
             if QThread.currentThread() != self.core.thread():
                 # RtMidi owns this callback thread. Copy its buffer and return immediately.
-                self.core.midi_message_signal.emit((list(message[0]), message[1]))
+                self.core.midi_message_signal.emit((list(message), timestamp))
                 return
-        self._process_message(message, _)
+        self._process_message((list(message), timestamp), None)
 
     def _process_message(self, message, _):
         message, deltatime = message

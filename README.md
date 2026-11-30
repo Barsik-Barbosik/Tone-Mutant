@@ -1,6 +1,6 @@
 # Tone Mutant 1.4 — Español y Qt 6
 
-Versión local para NVDA y CT-X800: Python 3.12.14 y Qt 6.10.3.
+Versión local para NVDA y CT-X800: Python 3.12, Qt 6.10.3 y rtmidi2 1.5.0.
 Consulte [ACCESIBILIDAD.md](ACCESIBILIDAD.md) para ejecutar, compilar y revisar las pruebas.
 La documentación original que sigue describe la versión anterior.
 **Tone Mutant** is a tone editing tool designed for Casio CT-X series keyboards.
@@ -49,14 +49,13 @@ To run the application directly in Python, follow these steps:
 ### Dependencies
 Make sure you have the following dependencies installed:
 
-- **Python 3.8**
-- **PySide2 5.15** (Qt for Python)
-- **Python-rtmidi 1.4.9** (a Python binding for the RtMidi C++ library)
-- **Nuitka 2.5** (for compiling)
+- **Python 3.12**
+- **PySide6 Essentials 6.10.3** (Qt for Python)
+- **rtmidi2 1.5.0** (a Python binding for the RtMidi C++ library)
+- **PyInstaller** (for compiling; see `requirements-build.txt`)
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-desktop.txt
 ```
-I have not tested with other versions.
 
 ### Running the Application
 1. Clone or download the source code.
@@ -67,10 +66,10 @@ python main.py
 ```
 4. The application should now be running, and you can proceed with the setup as described in the Installation and Usage section.
 
-### Building the Application with Nuitka
-Navigate to the project directory and use Nuitka to compile the Python script. All required Nuitka project options are embedded in the `main.py` file.
+### Building the Application
+Install `requirements-build.txt` and use the Windows portable build script:
 ```bash
-python -m nuitka main.py
+python tools/build_portable.py
 ```
 
 ## Acknowledgments
@@ -85,6 +84,8 @@ This project includes some code adapted from Tone Tyrant for Casio, which is lic
 This software uses PySide2, which is licensed under the LGPLv3 and GPLv2 licenses. For details, see [PySide2 Licensing](https://wiki.qt.io/Qt_for_Python_Licensing). The underlying Qt framework, utilized via PySide2, is licensed under the LGPLv3, GPLv3, and commercial licenses. For more information, visit the [Qt Licensing page](https://www.qt.io/licensing/).
 
 This software uses Python-RtMidi, which is distributed under the [MIT License](https://github.com/SpotlightKid/python-rtmidi/blob/master/LICENSE.md). RtMidi is distributed under a [modified MIT License](https://github.com/SpotlightKid/python-rtmidi/blob/master/LICENSE.md).
+
+The current version uses [rtmidi2](https://github.com/gesellkammer/rtmidi2), distributed under the MIT license; its notice is included in `licenses/rtmidi2-MIT.txt`.
 
 This software may be compiled using Nuitka, an optimizing Python compiler. Nuitka is distributed under the Apache License 2.0. For details, see the [Nuitka License page](https://nuitka.net/pages/license.html).
 

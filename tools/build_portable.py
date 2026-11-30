@@ -41,7 +41,7 @@ def build():
     python_license = Path(sys.base_prefix) / "LICENSE.txt"
     if python_license.exists():
         shutil.copy2(python_license, distribution / "licencias" / "Python-LICENSE.txt")
-    for package in ("PySide6-Essentials", "shiboken6", "python-rtmidi", "pyinstaller"):
+    for package in ("PySide6-Essentials", "shiboken6", "rtmidi2", "pyinstaller"):
         metadata = importlib.metadata.distribution(package)
         target = distribution / "licencias" / package
         target.mkdir(exist_ok=True)

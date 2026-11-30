@@ -47,9 +47,9 @@ class MidiThreadTests(unittest.TestCase):
         with patch.object(self.core, "process_instrument_select_response", side_effect=observe), \
              patch("sys.excepthook") as unhandled:
             def produce():
-                self.service.process_message(([0xB0, 0, 1], 0), None)
+                self.service.process_message([0xB0, 0, 1], 0)
                 for number in range(1000):
-                    self.service.process_message(([0xC0, number % 32], 0), None)
+                    self.service.process_message([0xC0, number % 32], 0)
             worker = threading.Thread(target=produce)
             worker.start()
             worker.join(timeout=5)
@@ -67,8 +67,8 @@ class MidiThreadTests(unittest.TestCase):
         original_buffer = [0xC0, 0]
         with patch.object(self.core, "process_instrument_select_response") as update:
             def produce():
-                self.service.process_message(([0xB0, 0, 1], 0), None)
-                self.service.process_message((original_buffer, 0), None)
+                self.service.process_message([0xB0, 0, 1], 0)
+                self.service.process_message(original_buffer, 0)
                 original_buffer[1] = 127
             worker = threading.Thread(target=produce)
             worker.start(); worker.join(timeout=5)
@@ -76,25 +76,26 @@ class MidiThreadTests(unittest.TestCase):
             update.assert_called_once_with(1, 0)
 
     def test_sync_preserves_open_ports_and_callback(self):
+        callback = self.service.midi_in.callback
         with patch.object(self.service, "close_midi_ports") as close, \
              patch.object(self.service, "open_midi_ports") as reopen, \
              patch("services.midi_service.time.sleep"):
             Core.synchronize_tone_with_synth(self.core)
             close.assert_not_called()
             reopen.assert_not_called()
-            self.service.midi_in.set_callback.assert_not_called()
+            self.assertIs(self.service.midi_in.callback, callback)
 
     def test_messages_after_shutdown_are_ignored(self):
         self.core.shutdown()
         with patch.object(self.core, "process_instrument_select_response") as update:
-            worker = threading.Thread(target=lambda: self.service.process_message(([0xC0, 1], 0), None))
+            worker = threading.Thread(target=lambda: self.service.process_message([0xC0, 1], 0))
             worker.start(); worker.join(timeout=5)
             self.app.processEvents()
             update.assert_not_called()
         self.assertFalse(self.core.autosync_timer.isActive())
 
     def test_missing_bank_still_schedules_a_read(self):
-        self.service.process_message(([0xC0, 1], 0), None)
+        self.service.process_message([0xC0, 1], 0)
         self.assertTrue(self.core.autosync_timer.isActive())
 
 

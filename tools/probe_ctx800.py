@@ -62,12 +62,12 @@ def survey_plan():
 
 
 def probe(output, timeout=0.5, survey=False):
-    import rtmidi
-    midi_in, midi_out = rtmidi.MidiIn(), rtmidi.MidiOut()
+    import rtmidi2
+    midi_in, midi_out = rtmidi2.MidiIn(), rtmidi2.MidiOut()
     report = {"started_utc": datetime.now(timezone.utc).isoformat(),
               "mode": "read-only IPR; category=3 memory=3 parameter_set=0",
               "plan": "upstream TON reader addresses, block 0" if survey else "interface parameters",
-              "inputs": midi_in.get_ports(), "outputs": midi_out.get_ports(),
+              "inputs": midi_in.ports, "outputs": midi_out.ports,
               "requests": [], "received": []}
     try:
         inputs = [(i, name) for i, name in enumerate(report["inputs"]) if "CASIO USB-MIDI" in name.upper()]
@@ -75,7 +75,7 @@ def probe(output, timeout=0.5, survey=False):
         if len(inputs) != 1 or len(outputs) != 1:
             raise RuntimeError("Expected exactly one CASIO USB-MIDI input and output")
         midi_in.open_port(inputs[0][0])
-        midi_in.ignore_types(sysex=False, timing=True, active_sense=True)
+        midi_in.ignore_types(midi_sysex=False, midi_time=True, midi_sense=True)
         midi_out.open_port(outputs[0][0])
         report["selected_input"], report["selected_output"] = inputs[0][1], outputs[0][1]
         consecutive_timeouts = 0
@@ -91,7 +91,7 @@ def probe(output, timeout=0.5, survey=False):
                 if event is None:
                     time.sleep(0.005)
                     continue
-                message, delta = event
+                message = event
                 reply = parse_reply(message)
                 report["received"].append({"hex": bytes(message).hex(" ").upper(), "reply": reply})
                 if reply and (reply["category"], reply["memory"], reply["parameter_set"],
@@ -107,8 +107,6 @@ def probe(output, timeout=0.5, survey=False):
     finally:
         midi_in.close_port()
         midi_out.close_port()
-        midi_in.delete()
-        midi_out.delete()
         output = Path(output)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
