@@ -139,6 +139,8 @@ STRINGS.update({'Open experimental research': 'Abrir investigación experimental
 _language = "en"
 STRINGS.update({
     "Synchronizing tone…": "Sincronizando el tono…",
+    "unknown model": "modelo desconocido",
+    "unknown name": "nombre desconocido",
     "<p>The parent tone specified by the file was not found: <b>{} {}</b> (model: {}; bank: {}; program: {}).</p>"
     "<p>You can apply the parameters to the currently selected tone.</p>":
         "<p>No se encontró el tono base indicado por el archivo: <b>{} {}</b> (modelo: {}; banco: {}; programa: {}).</p>"

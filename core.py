@@ -467,10 +467,10 @@ class Core(QObject):
 
         if not self.tone.parent_tone:
             # Parent tone is not found: show modal window
-            json_synthesizer_model_str = "modelo desconocido" if json_synthesizer_model is None else str(
+            json_synthesizer_model_str = tr("unknown model") if json_synthesizer_model is None else str(
                 json_synthesizer_model)
             json_parent_id_str = "" if json_parent_id is None else str(json_parent_id) + " "
-            json_parent_name_str = "nombre desconocido" if not json_parent_name else json_parent_name
+            json_parent_name_str = tr("unknown name") if not json_parent_name else json_parent_name
             json_parent_bank_str = "???" if json_parent_bank is None else str(json_parent_bank)
             json_parent_program_str = "???" if json_parent_program is None else str(json_parent_program)
 
