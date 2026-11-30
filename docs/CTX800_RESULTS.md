@@ -32,7 +32,7 @@ Las dos últimas restricciones de modelo se contrastaron con las tablas de pará
 
 ## Pruebas reproducibles
 
-La etapa de diagnóstico pasó 35 pruebas, incluidas las 19 iniciales de accesibilidad. La ampliación posterior en español y con Experimental se documenta en ACCESIBILIDAD.md.
+La etapa de diagnóstico pasó 35 pruebas, incluidas las 19 iniciales de accesibilidad. La ampliación posterior en español y con Experimental se documenta en ACCESSIBILITY.md.
 La suite comprueba 24335 valores de los descriptores, todos los 16384 enteros representables en dos bytes de 7 bits, otros 16384 valores de entrada del decodificador de ataque/liberación, 1099 valores de delay y más de 4000 mensajes incompletos o aleatorios. Estos son casos de software, no un barrido de valores escrito en el hardware.
 También se reproducen las capturas mediante MidiService y Core, con una ventana Qt real y dispositivos sustituidos. Los valores de los controles quedan dentro de sus opciones/rangos y esa reproducción no genera escrituras de parámetros.
 

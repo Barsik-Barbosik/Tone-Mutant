@@ -36,7 +36,7 @@ explicit activation. CT-X800 TON export is also experimental.
 
 Snapshots can be saved and compared after changing one setting on the instrument. A response to a
 read does not establish a parameter's meaning, writable range, or audible effect. See the historical
-[CT-X800 report](docs/RESULTADOS_CTX800.md) and captures in `captures/` for details.
+[CT-X800 report](docs/CTX800_RESULTS.md) and captures in `captures/` for details.
 
 ## Verification and limits
 

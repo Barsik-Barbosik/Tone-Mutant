@@ -58,7 +58,7 @@ def analyze():
         "",
         "## Pruebas reproducibles",
         "",
-        "La etapa de diagnóstico pasó 35 pruebas, incluidas las 19 iniciales de accesibilidad. La ampliación posterior en español y con Experimental se documenta en ACCESIBILIDAD.md.",
+        "La etapa de diagnóstico pasó 35 pruebas, incluidas las 19 iniciales de accesibilidad. La ampliación posterior en español y con Experimental se documenta en ACCESSIBILITY.md.",
         f"La suite comprueba {value_checks} valores de los descriptores, todos los 16384 enteros representables en dos bytes de 7 bits, otros 16384 valores de entrada del decodificador de ataque/liberación, 1099 valores de delay y más de 4000 mensajes incompletos o aleatorios. Estos son casos de software, no un barrido de valores escrito en el hardware.",
         "También se reproducen las capturas mediante MidiService y Core, con una ventana Qt real y dispositivos sustituidos. Los valores de los controles quedan dentro de sus opciones/rangos y esa reproducción no genera escrituras de parámetros.",
         "",
@@ -90,7 +90,7 @@ def analyze():
         lines.append("| {} | {} | {} | {} |".format(entry["parameter"],
                      known.get((entry["parameter"], entry["block"]), "Sin control identificado"),
                      len(values) if values is not None else "—", raw))
-    target = root / "docs" / "RESULTADOS_CTX800.md"
+    target = root / "docs" / "CTX800_RESULTS.md"
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("{}; {} sent, {} answered; {} descriptor cases".format(target, total, answered, value_checks))
 

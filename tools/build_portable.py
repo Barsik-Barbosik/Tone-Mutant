@@ -33,7 +33,7 @@ def build():
     for filename in ("icuuc.dll", "icudt78.dll"):
         (distribution / "_internal" / filename).unlink(missing_ok=True)
     (distribution / "config.cfg").write_text("[Synthesizer]\nModel = CT-X700/800\n\n[Expert]\nis_expert_mode_enabled = false\n", encoding="utf-8")
-    shutil.copy2(root / "LEEME_PORTATIL.txt", distribution / "LEEME.txt")
+    shutil.copy2(root / "PORTABLE_README.txt", distribution / "README.txt")
     shutil.copy2(root / "LICENSE.md", distribution / "LICENSE.md")
     shutil.copytree(root / "licenses", distribution / "licencias", dirs_exist_ok=True)
     # A virtual environment keeps Python's license in its base installation.

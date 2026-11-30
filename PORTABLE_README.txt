@@ -16,7 +16,7 @@ KEYBOARD ACCESS
 Tab / Shift+Tab: move between controls. Arrow keys: change values or selections.
 Enter: confirm a number. F6 / Shift+F6: move between major areas.
 F8: focus the latest status message. Escape returns to the previous control.
-Alt: access menus. See fuentes/ACCESIBILIDAD.md for the full shortcut list.
+Alt: access menus. See fuentes/ACCESSIBILITY.md for the full shortcut list.
 
 EXPERIMENTAL FEATURES
 The Experimental tab contains readings, snapshots, and controls under investigation.
@@ -31,4 +31,4 @@ licencias and LICENSE.md: component licenses and notices.
 
 Automated checks and the packaged startup self-test use simulated MIDI devices. They do
 not validate physical MIDI communication or screen-reader use. See fuentes/README.md
-for current build instructions and fuentes/ACCESIBILIDAD.md for verification limits.
+for current build instructions and fuentes/ACCESSIBILITY.md for verification limits.
