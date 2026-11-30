@@ -128,6 +128,15 @@ class SpanishExperimentalTests(unittest.TestCase):
         self.assertEqual(data["parameters"][0]["name"], "Attack Time")
         self.assertEqual(tr("Attack Time"), "Tiempo de ataque")
 
+    def test_random_controls_have_spanish_hover_and_accessible_help(self):
+        button = self.window.top_widget.random_name_button
+        action = button.defaultAction()
+        self.assertIn("no cambia su sonido", action.toolTip())
+        self.assertEqual(button.accessibleDescription(), action.toolTip())
+        checkbox = self.window.change_parent_tone_checkbox
+        self.assertIn("Generar tono", checkbox.toolTip())
+        self.assertEqual(checkbox.accessibleDescription(), checkbox.toolTip())
+
     def test_native_qt_buttons_have_spanish_translation(self):
         from PySide6.QtCore import QCoreApplication
         self.assertTrue(install_qt_spanish(self.app))

@@ -228,6 +228,33 @@ class AccessibilityTests(unittest.TestCase):
         self.assertTrue(self.window.settings_window.isVisible())
         self.window.settings_window.close()
 
+    def test_random_controls_explain_their_behavior(self):
+        button = self.window.top_widget.random_name_button
+        action = button.defaultAction()
+        self.assertIs(button.parentWidget(), self.window.top_widget.frame_layout_upper1.parentWidget())
+        self.assertIn(action, self.window.actions_menu.actions())
+        self.assertIn("does not change", action.toolTip())
+        self.assertEqual(button.accessibleDescription(), action.toolTip())
+        from PySide6.QtWidgets import QToolBar
+        toolbar = self.window.findChild(QToolBar, "toolbar")
+        self.assertNotIn(action, toolbar.actions())
+        button.click()
+        from core import RANDOM_TONE_NAMES
+        name = self.window.top_widget.tone_name_input.text()
+        self.assertIn(name[:-2], RANDOM_TONE_NAMES)
+        self.assertTrue(name[-2:].isdigit())
+        self.assertTrue(all(item.isascii() and item.isalpha() and len(item) <= 6
+                            for item in RANDOM_TONE_NAMES))
+        self.assertEqual(len(set(RANDOM_TONE_NAMES)), len(RANDOM_TONE_NAMES))
+        self.assertTrue(name.isascii() and name.isalnum())
+        self.assertLessEqual(len(name), 8)
+        self.assertEqual(button.toolButtonStyle(), Qt.ToolButtonIconOnly)
+        self.assertEqual(button.accessibleName(), tr("Random Name"))
+        checkbox = self.window.change_parent_tone_checkbox
+        self.assertIn("Generate Tone", checkbox.toolTip())
+        self.assertIn("alone does not change", checkbox.toolTip())
+        self.assertEqual(checkbox.accessibleDescription(), checkbox.toolTip())
+
     def test_settings_persists_language_and_expert_mode_for_restart(self):
         with tempfile.TemporaryDirectory() as directory:
             path = str(Path(directory) / "config.cfg")

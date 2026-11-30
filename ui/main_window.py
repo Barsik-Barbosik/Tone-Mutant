@@ -57,8 +57,11 @@ class MainWindow(QMainWindow):
         self.top_widget = TopWidgetMixer(self)
 
         self.change_parent_tone_checkbox = QCheckBox(tr("Random Parent Tone"))
-        self.change_parent_tone_checkbox.setStatusTip(
-            tr("When selected, the parent tone is randomly chosen before tone generation"))
+        parent_help = tr("When Generate Tone is pressed, choose a random factory parent tone first. "
+                         "Turning this option on or off alone does not change the sound.")
+        self.change_parent_tone_checkbox.setToolTip(parent_help)
+        self.change_parent_tone_checkbox.setStatusTip(parent_help)
+        self.change_parent_tone_checkbox.setAccessibleDescription(parent_help)
         self.change_parent_tone_checkbox.setStyleSheet("margin-left: 5px; margin-right: 5px;")
         self.change_parent_tone_checkbox.setChecked(True)
 
@@ -229,7 +232,9 @@ class MainWindow(QMainWindow):
         random_tone_action.triggered.connect(self.core.on_randomize_tone_button_pressed)
 
         random_name_action = QAction(QIcon(resource_path("resources/random_name.png")), tr("Random Name"), self)
-        random_name_action.setStatusTip(tr("Generate random tone name"))
+        name_help = tr("Generate a random name for the current tone. This does not change its sound.")
+        random_name_action.setToolTip(name_help)
+        random_name_action.setStatusTip(name_help)
         random_name_action.triggered.connect(self.core.generate_random_name)
 
         toolbar.addAction(settings_action)
@@ -237,8 +242,7 @@ class MainWindow(QMainWindow):
         toolbar.addSeparator()
         toolbar.addAction(random_tone_action)
         toolbar.addWidget(self.change_parent_tone_checkbox)
-        toolbar.addSeparator()
-        toolbar.addAction(random_name_action)
+        self.top_widget.add_random_name_action(random_name_action, name_help)
 
         # Toolbar buttons are also reachable through the menu with Alt.
         self.actions_menu = QMenu(tr("&Actions"), self)

@@ -2,7 +2,7 @@ from ui.i18n import tr
 from PySide6.QtCore import Slot, Signal, Qt, QSignalBlocker
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QWidget, QLabel, QHBoxLayout, QFrame, QGridLayout, QComboBox, QSizePolicy, QSpacerItem, \
-    QLineEdit
+    QLineEdit, QToolButton
 
 from constants.constants import DEFAULT_TONE_NAME
 from constants.enums import ParameterType
@@ -83,6 +83,15 @@ class TopWidgetMixer(QWidget):
         font.setBold(True)
         tone_name_input.setFont(font)
         return tone_name_input
+
+    def add_random_name_action(self, action, description):
+        button = QToolButton(self)
+        button.setDefaultAction(action)
+        button.setToolButtonStyle(Qt.ToolButtonIconOnly)
+        button.setAccessibleName(tr("Random Name"))
+        button.setAccessibleDescription(description)
+        self.frame_layout_upper1.addWidget(button, 0, 3, alignment=Qt.AlignLeft)
+        self.random_name_button = button
 
     def update_tone_name_input_and_parent_info(self):
         self.tone_name_input.setText(self.core.tone.name)

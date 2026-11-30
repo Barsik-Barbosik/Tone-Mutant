@@ -137,6 +137,14 @@ STRINGS.update({'Open experimental research': 'Abrir investigación experimental
 
 
 _language = "en"
+STRINGS.update({
+    "When Generate Tone is pressed, choose a random factory parent tone first. "
+    "Turning this option on or off alone does not change the sound.":
+        "Al pulsar Generar tono, primero se elige un tono base de fábrica al azar. "
+        "Activar o desactivar esta opción por sí sola no cambia el sonido.",
+    "Generate a random name for the current tone. This does not change its sound.":
+        "Genera un nombre aleatorio para el tono actual. Esto no cambia su sonido.",
+})
 STRINGS["&Settings"] = "&Configuración"
 STRINGS.update({
     "Language:": "Idioma:",
