@@ -261,6 +261,34 @@ class AccessibilityTests(unittest.TestCase):
         self.assertIn("alone does not change", checkbox.toolTip())
         self.assertEqual(checkbox.accessibleDescription(), checkbox.toolTip())
 
+    def test_mixer_fields_align_and_random_button_is_adjacent_in_both_directions(self):
+        window = self.window
+        mixer = window.top_widget
+        window.resize(1280, 800)
+        for direction in (Qt.LeftToRight, Qt.RightToLeft):
+            window.setLayoutDirection(direction)
+            self.app.processEvents()
+            fields = (
+                (mixer.tone_name_input, mixer.volume_knob_layout_upper1, mixer.pan_knob_layout_upper1),
+                (mixer.tone_combo_upper2, mixer.volume_knob_layout_upper2, mixer.pan_knob_layout_upper2),
+                (mixer.tone_combo_lower1, mixer.volume_knob_layout_lower1, mixer.pan_knob_layout_lower1),
+                (mixer.tone_combo_lower2, mixer.volume_knob_layout_lower2, mixer.pan_knob_layout_lower2),
+            )
+            for tone, volume_layout, pan_layout in fields:
+                volume, pan = volume_layout.itemAt(0).widget(), pan_layout.itemAt(0).widget()
+                self.assertEqual(tone.width(), volume.width())
+                self.assertEqual(tone.width(), pan.width())
+                self.assertEqual(tone.mapToGlobal(tone.rect().topLeft()).x(),
+                                 volume.mapToGlobal(volume.rect().topLeft()).x())
+                self.assertEqual(tone.mapToGlobal(tone.rect().topLeft()).x(),
+                                 pan.mapToGlobal(pan.rect().topLeft()).x())
+            name = mixer.tone_name_input.geometry()
+            button = mixer.random_name_button.geometry()
+            gap = button.left() - name.right() - 1 if direction == Qt.LeftToRight else name.left() - button.right() - 1
+            self.assertGreaterEqual(gap, 0)
+            self.assertLessEqual(gap, 6)
+        window.setLayoutDirection(Qt.LeftToRight)
+
     def test_settings_persists_language_and_expert_mode_for_restart(self):
         with tempfile.TemporaryDirectory() as directory:
             path = str(Path(directory) / "config.cfg")

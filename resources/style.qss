@@ -16,7 +16,7 @@ QToolBar QToolButton {
     color: palette(window-text);
 }
 
-QSpinBox {
+QSpinBox, QLineEdit, QComboBox {
     color: palette(text);
     background-color: palette(base);
 }

@@ -90,7 +90,7 @@ class TopWidgetMixer(QWidget):
         button.setToolButtonStyle(Qt.ToolButtonIconOnly)
         button.setAccessibleName(tr("Random Name"))
         button.setAccessibleDescription(description)
-        self.frame_layout_upper1.addWidget(button, 0, 3, alignment=Qt.AlignLeft)
+        self.tone_name_layout.insertWidget(1, button)
         self.random_name_button = button
 
     def update_tone_name_input_and_parent_info(self):
@@ -125,7 +125,13 @@ class TopWidgetMixer(QWidget):
 
         # Tone Widget or Combo Box
         if tone_widget:
-            frame_layout.addWidget(tone_widget, 0, 1, 1, 2, alignment=Qt.AlignLeft)
+            self.tone_name_layout = QHBoxLayout()
+            self.tone_name_layout.setContentsMargins(0, 0, 0, 0)
+            self.tone_name_layout.setSpacing(4)
+            self.tone_name_layout.addWidget(tone_widget)
+            self.tone_name_layout.addStretch()
+            frame_layout.addLayout(self.tone_name_layout, 0, 2)
+            tone_field = tone_widget
         else:
             tone_combo = QComboBox()
             tone_combo.setAccessibleName(tr(label + " Tone"))
@@ -139,11 +145,14 @@ class TopWidgetMixer(QWidget):
             if tone_combo_name:
                 setattr(self, tone_combo_name, tone_combo)
 
-            frame_layout.addWidget(tone_combo, 0, 1, 1, 2, alignment=Qt.AlignLeft)
+            frame_layout.addWidget(tone_combo, 0, 2, alignment=Qt.AlignLeft)
+            tone_field = tone_combo
 
         # Volume
         frame_layout.addWidget(QLabel(tr("Vol:")), 1, 1)
         volume_knob_layout = GuiHelper.create_knob_input(volume_var, self.on_knob_change)
+        volume_knob_layout.setContentsMargins(0, 0, 0, 0)
+        volume_knob_layout.addStretch()
         if volume_knob_name:
             setattr(self, volume_knob_name, volume_knob_layout)
         frame_layout.addLayout(volume_knob_layout, 1, 2)
@@ -151,9 +160,17 @@ class TopWidgetMixer(QWidget):
         # Pan
         frame_layout.addWidget(QLabel(tr("Pan:")), 2, 1)
         pan_knob_layout = GuiHelper.create_knob_input(pan_var, self.on_knob_change)
+        pan_knob_layout.setContentsMargins(0, 0, 0, 0)
+        pan_knob_layout.addStretch()
         if pan_knob_name:
             setattr(self, pan_knob_name, pan_knob_layout)
         frame_layout.addLayout(pan_knob_layout, 2, 2)
+
+        volume_input = volume_knob_layout.itemAt(0).widget()
+        pan_input = pan_knob_layout.itemAt(0).widget()
+        field_width = max(130, volume_input.minimumWidth(), pan_input.minimumWidth())
+        for field in (tone_field, volume_input, pan_input):
+            field.setFixedWidth(field_width)
 
         return frame
 
