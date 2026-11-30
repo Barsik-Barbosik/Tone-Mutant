@@ -1,4 +1,4 @@
-"""Export existing descriptors without importing Qt or opening MIDI devices."""
+"""Export existing descriptors without opening MIDI devices."""
 import json
 import os
 from pathlib import Path

@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QApplication
 
 from ui.main_window import MainWindow
 from utils.utils import resource_path
-from ui.i18n import install_qt_spanish, is_spanish, load_language
+from ui.i18n import install_qt_language, load_language
 from constants.constants import CONFIG_FILENAME
 
 # Nuitka compiler options:
@@ -47,8 +47,7 @@ if __name__ == '__main__':
     load_language(CONFIG_FILENAME)
     app = QApplication(sys.argv)
     app.setApplicationName("Tone Mutant")
-    if is_spanish():
-        install_qt_spanish(app)
+    install_qt_language(app)
 
     with open(resource_path("resources/style.qss"), "r") as style_file:
         style = style_file.read()

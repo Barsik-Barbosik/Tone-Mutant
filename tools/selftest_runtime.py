@@ -8,9 +8,9 @@ import traceback
 def run_selftest(output):
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
     import rtmidi2
-    from PySide6.QtCore import QTimer
+    from PySide6.QtCore import QLocale, QTimer, QTranslator, Qt
     from PySide6.QtWidgets import QApplication
-    from ui.i18n import install_qt_spanish, is_spanish
+    from ui.i18n import _catalog, current_language, install_qt_language, tr
     from ui.main_window import MainWindow
     from utils.utils import resource_path
 
@@ -26,10 +26,11 @@ def run_selftest(output):
     rtmidi2.MidiIn = rtmidi2.MidiOut = NoMidi
     try:
         app = QApplication.instance() or QApplication([])
-        spanish = is_spanish()
-        report["language"] = "es" if spanish else "en"
-        if spanish:
-            report["qt_spanish"] = install_qt_spanish(app)
+        language = current_language()
+        report["language"] = language
+        report["qt_translation"] = install_qt_language(app)
+        report["right_to_left"] = app.layoutDirection() == Qt.RightToLeft
+        report["compiled_catalog"] = isinstance(_catalog(language)[0], QTranslator) and language != "en"
         app.setStyleSheet(Path(resource_path("resources/style.qss")).read_text(encoding="utf-8"))
         window = MainWindow()
         window.resize(1280, 800)
@@ -39,12 +40,12 @@ def run_selftest(output):
             try:
                 panel = window.central_widget
                 tabs = [panel.tab_widget.tabText(i) for i in range(panel.tab_widget.count())]
-                assert tabs[0] == ("Principales" if spanish else "Main Params"), tabs
-                assert ("Experimental" in tabs) == window.expert_mode_enabled, tabs
+                assert tabs[0] == tr("Main Params"), tabs
+                assert (tr("Experimental") in tabs) == window.expert_mode_enabled, tabs
                 assert Path(resource_path("captures/ctx800-survey-20261019.json")).is_file()
                 assert not NoMidi.sent
-                if spanish:
-                    assert report["qt_spanish"]
+                assert report["qt_translation"]
+                assert app.layoutDirection() == QLocale(language).textDirection()
                 report.update(ok=True, tabs=tabs, midi_messages_sent=len(NoMidi.sent),
                               experimental_rows=panel.experimental_page.table.rowCount())
             except Exception:

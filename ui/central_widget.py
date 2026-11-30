@@ -52,7 +52,7 @@ class CentralWidget(QWidget):
             self.tab_widget.addTab(self.create_json_view_page(), tr(TabName.JSON.value))
         self.experimental_page = ExperimentalPage(self)
         if parent.expert_mode_enabled:
-            self.tab_widget.addTab(self.experimental_page, "Experimental")
+            self.tab_widget.addTab(self.experimental_page, tr("Experimental"))
         else:
             # A child omitted from a layout would otherwise appear over the tab bar.
             self.experimental_page.hide()

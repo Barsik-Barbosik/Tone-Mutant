@@ -13,6 +13,7 @@
 * Option to send custom MIDI messages.
 * Keyboard navigation and accessible labels; see [Accessibility](ACCESSIBILITY.md).
 * English and Spanish interfaces, selectable in **Settings**. Restart to apply a change.
+  See [translation instructions](docs/TRANSLATIONS.md) to add another language.
 * Experimental CT-X700/800 readings and snapshots, available after enabling Expert Mode in Settings and restarting. Experimental editing is disabled by default.
 * A read-only JSON inspection tab is available in Expert Mode. Opening and saving JSON tones works in either mode.
 

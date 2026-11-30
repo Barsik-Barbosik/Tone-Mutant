@@ -169,7 +169,7 @@ class MainWindow(QMainWindow):
             tools_menu.addAction(request_parameter_action)
 
         if self.expert_mode_enabled:
-            experimental_menu = QMenu("&Experimental", self)
+            experimental_menu = QMenu(tr("&Experimental"), self)
             open_experimental = QAction(tr('Open experimental research'), self)
             open_experimental.triggered.connect(lambda: self.central_widget.tab_widget.setCurrentWidget(self.central_widget.experimental_page))
             experimental_menu.addAction(open_experimental)

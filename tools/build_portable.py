@@ -19,16 +19,33 @@ def build():
     distribution = release_root / "ToneMutant"
     assert distribution.resolve().is_relative_to(output_root)
     os.chdir(root)
-    qt_translation = Path(PySide6.__file__).parent / "translations" / "qtbase_es.qm"
+    qt_translations = Path(PySide6.__file__).parent / "translations"
+    app_translations = root / "translations"
+    translation_data = []
+    compiler = shutil.which("pyside6-lrelease")
+    if compiler is None:
+        raise RuntimeError("pyside6-lrelease is required to compile application translations")
+    compiled_catalogs = tempfile.TemporaryDirectory(prefix="tone-mutant-translations-")
+    for catalog in app_translations.glob("app_*.ts"):
+        locale = catalog.stem.removeprefix("app_")
+        translation_data.append("--add-data=" + str(catalog) + os.pathsep + "translations")
+        compiled = Path(compiled_catalogs.name) / (catalog.stem + ".qm")
+        subprocess.run([compiler, str(catalog), "-qm", str(compiled)], check=True)
+        translation_data.append("--add-data=" + str(compiled) + os.pathsep + "translations")
+        for name in {locale, locale.split("_")[0]}:
+            qt_translation = qt_translations / ("qtbase_" + name + ".qm")
+            if qt_translation.is_file():
+                translation_data.append("--add-data=" + str(qt_translation) + os.pathsep + "translations")
     PyInstaller.__main__.run([
         "--noconfirm", "--onedir", "--windowed", "--name=ToneMutant",
         "--icon=" + str(root / "resources/note.ico"), "--distpath=" + str(release_root), "--workpath=.runtime/build/cache",
         "--specpath=.runtime/build", "--paths=" + str(root),
         "--add-data=" + str(root / "resources") + os.pathsep + "resources",
         "--add-data=" + str(root / "captures") + os.pathsep + "captures",
-        "--add-data=" + str(qt_translation) + os.pathsep + "translations",
+        *translation_data,
         str(root / "main.py"),
     ])
+    compiled_catalogs.cleanup()
     # Qt uses Windows' ICU API. A host tool (such as Poppler) on PATH can
     # otherwise cause PyInstaller to bundle an incompatible DLL of the same name.
     for filename in ("icuuc.dll", "icudt78.dll"):

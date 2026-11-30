@@ -1,4 +1,4 @@
-from ui.i18n import tr
+from ui.i18n import available_languages, tr
 import configparser
 
 import rtmidi2
@@ -28,9 +28,9 @@ class SettingsWindow(QWidget):
         self.input_name = self.cfg.get('Midi', 'InPort', fallback=DEFAULT_MIDI_IN_PORT)
         self.output_name = self.cfg.get('Midi', 'OutPort', fallback=DEFAULT_MIDI_OUT_PORT)
         self.is_expert_mode_enabled = self.cfg.get('Expert', 'is_expert_mode_enabled', fallback="false")
-        self.language = self.cfg.get('Interface', 'Language', fallback='en').lower()
-        if self.language not in ('en', 'es'):
-            self.language = 'en'
+        configured_language = self.cfg.get('Interface', 'Language', fallback='en')
+        self.language = next((code for _, code in available_languages()
+                              if code.casefold() == configured_language.casefold()), 'en')
 
         self.synth_models = [CTX_3000_5000, CTX_8000IN_9000IN, CTX_700_800]
         self.input_ports = rtmidi2.MidiIn().ports
@@ -67,7 +67,7 @@ class SettingsWindow(QWidget):
         self._add_spacer(5)
         self._add_combo_box("Expert Mode:", self.expert_mode_values,
                             self.inverse_expert_mode_mapping.get(self.is_expert_mode_enabled, "OFF"), 6)
-        self._add_combo_box("Language:", [("English", "en"), ("Español", "es")], self.language, 7)
+        self._add_combo_box("Language:", available_languages(), self.language, 7)
         self._add_spacer(8)
         self._add_action_buttons(9)
 
