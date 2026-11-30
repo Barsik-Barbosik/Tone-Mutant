@@ -180,10 +180,11 @@ class GuiHelper:
                 parameter_help(parameter), parameter.choices[0], parameter.choices[1]))
         # Commit typed numbers on Enter or focus loss, avoiding partial MIDI values.
         knob_spinbox.setKeyboardTracking(False)
-        knob_spinbox.setMaximumWidth(60)
         knob_spinbox.setMinimum(parameter.choices[0])
         knob_spinbox.setMaximum(parameter.choices[1])
         knob_spinbox.setValue(parameter.value)
+        # The native size hint accounts for the widest value and spin buttons.
+        knob_spinbox.setMinimumWidth(knob_spinbox.sizeHint().width())
 
         knob = QDial()
         knob.setAccessibleName(tr(parameter.name + " dial"))

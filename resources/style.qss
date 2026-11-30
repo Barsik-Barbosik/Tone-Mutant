@@ -6,17 +6,19 @@ QTableWidget {
     font-size: 11pt;
 }
 
-QStatusBar {
-    background-color: white;
-}
-
 QPushButton {
     background-color: #1B998B;
     color: #FFFFFF;
 }
 
-#toolbar {
-    background-color: white;
+/* Tool buttons must use the same system palette as their toolbar background. */
+QToolBar QToolButton {
+    color: palette(window-text);
+}
+
+QSpinBox {
+    color: palette(text);
+    background-color: palette(base);
 }
 
 QButton#toolbar {
@@ -30,7 +32,6 @@ QButton#toolbar {
 }
 
 #upper-frame {
-    background-color: white;
     border: 1px solid gray;
 }
 
@@ -99,10 +100,6 @@ QButton#toolbar {
 
 #fat-combo-box QAbstractItemView {
     min-width: 370px;
-}
-
-#inactive-list {
-    background-color: #f0f0f0;
 }
 
 #log-textbox {

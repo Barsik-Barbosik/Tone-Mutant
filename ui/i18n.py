@@ -138,6 +138,12 @@ STRINGS.update({'Open experimental research': 'Abrir investigación experimental
 
 _language = "en"
 STRINGS.update({
+    "Language:": "Idioma:",
+    "Language": "Idioma",
+    "Changes to language or Expert Mode will take effect after restarting the application.":
+        "Los cambios de idioma o modo experto se aplicarán al reiniciar la aplicación.",
+})
+STRINGS.update({
     "Synchronizing tone…": "Sincronizando el tono…",
     "unknown model": "modelo desconocido",
     "unknown name": "nombre desconocido",

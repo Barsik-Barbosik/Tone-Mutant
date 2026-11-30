@@ -54,10 +54,11 @@ class CentralWidget(QWidget):
         self.tab_widget.addTab(self.create_advanced_params_page(), tr(TabName.ADVANCED_PARAMETERS.value))
         self.tab_widget.addTab(self.create_json_view_page(), tr(TabName.JSON.value))
         self.experimental_page = ExperimentalPage(self)
-        self.tab_widget.addTab(self.experimental_page, "Experimental")
+        if parent.expert_mode_enabled:
+            self.tab_widget.addTab(self.experimental_page, "Experimental")
         tab_names = [TabName.MAIN_PARAMETERS, TabName.DSP_1, TabName.DSP_2, TabName.DSP_3,
                      TabName.DSP_4, TabName.ADVANCED_PARAMETERS, TabName.JSON, TabName.EXPERIMENTAL]
-        for index, name in enumerate(tab_names):
+        for index, name in enumerate(tab_names[:self.tab_widget.count()]):
             self.tab_widget.tabBar().setTabData(index, name.value)
         self.tab_widget.currentChanged.connect(self.on_tab_changed)
 

@@ -31,6 +31,7 @@ class SpanishExperimentalTests(unittest.TestCase):
 
     def setUp(self):
         self.patches = [patch("core.MidiService"), patch("core.TyrantMidiService"),
+                        patch("ui.gui_helper.GuiHelper.is_expert_mode_enabled", return_value=True),
                         patch("core.Core.synchronize_tone_with_synth", new=synchronize_tone_with_synth)]
         for item in self.patches: item.start()
         self.window = MainWindow()

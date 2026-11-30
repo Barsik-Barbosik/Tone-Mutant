@@ -1,6 +1,6 @@
 # Accessibility and experimental features
 
-Tone Mutant starts in English. The **Language / Idioma** menu offers English and Español; the
+Tone Mutant starts in English. The **Language / Idioma** control in Settings offers English and Español; the
 selection is saved in `config.cfg` and takes effect after restarting the application.
 
 ## Keyboard navigation
@@ -28,7 +28,7 @@ the application does not provide a separate speech synthesizer or NVDA-specific 
 
 ## Experimental features
 
-The Experimental tab contains read-only address queries and snapshots, controls under investigation,
+Enable Expert Mode in Settings and restart to show the Experimental tab. The tab contains read-only address queries and snapshots, controls under investigation,
 and open questions. Initial readings come from an earlier capture, not necessarily the current
 keyboard state; each row identifies its source. A timed-out query leaves the previous reading in place.
 Unknown addresses cannot be written. Experimental parameter editing and hidden DSP effects require

@@ -3,6 +3,8 @@ from ui.i18n import tr
 """Native Qt regression checks. MIDI services are replaced; no hardware is used."""
 import os
 import configparser
+import tempfile
+from pathlib import Path
 import unittest
 from unittest.mock import Mock, patch
 
@@ -31,6 +33,7 @@ class AccessibilityTests(unittest.TestCase):
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
         cls.patches = [patch("core.MidiService"), patch("core.TyrantMidiService"),
+                       patch("ui.gui_helper.GuiHelper.is_expert_mode_enabled", return_value=False),
                        patch("core.Core.synchronize_tone_with_synth", new=synchronize_tone_with_synth)]
         for item in cls.patches:
             item.start()
@@ -188,14 +191,52 @@ class AccessibilityTests(unittest.TestCase):
         menu = next(menu for menu in menus if menu.title() == tr("&Actions"))
         self.assertEqual([action.text() for action in menu.actions()], [tr(x) for x in ["Refresh", "Generate Tone", "Random Name"]])
 
-    def test_language_menu_has_keyboard_accessible_choices(self):
-        menu = next(action.menu() for action in self.window.menu_bar.actions()
-                    if action.text() == tr("&Language"))
-        actions = menu.actions()
-        self.assertEqual([action.text() for action in actions], ["English", "Español"])
-        self.assertTrue(all(action.isCheckable() for action in actions))
-        self.assertEqual(sum(action.isChecked() for action in actions), 1)
-        self.assertEqual(self.window.central_widget.experimental_page.read_button.text(), "Read selected")
+    def test_settings_has_accessible_language_choices(self):
+        dialog = SettingsWindow(self.window)
+        combo = dialog.language_combo
+        self.assertEqual(combo.accessibleName(), tr("Language"))
+        self.assertEqual([combo.itemData(i) for i in range(combo.count())], ["en", "es"])
+        self.assertNotIn(tr("&Language"), [action.text() for action in self.window.menu_bar.actions()])
+        dialog.close()
+
+    def test_settings_persists_language_and_expert_mode_for_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = str(Path(directory) / "config.cfg")
+            with patch.object(constants, "CONFIG_FILENAME", path):
+                dialog = SettingsWindow(self.window)
+                dialog.language_combo.setCurrentIndex(dialog.language_combo.findData("es"))
+                dialog.expert_mode_combo.setCurrentIndex(dialog.expert_mode_combo.findData("ON"))
+                with patch.object(dialog, "_show_restart_required_message") as restart:
+                    dialog._apply_settings()
+                    restart.assert_called_once()
+                config = configparser.ConfigParser()
+                config.read(path, encoding="utf-8")
+                self.assertEqual(config.get("Interface", "Language"), "es")
+                self.assertTrue(config.getboolean("Expert", "is_expert_mode_enabled"))
+                self.assertEqual(self.window.central_widget.tab_widget.indexOf(
+                    self.window.central_widget.experimental_page), -1)
+                with patch("ui.gui_helper.GuiHelper.is_expert_mode_enabled", return_value=True):
+                    restarted = MainWindow()
+                self.assertGreaterEqual(restarted.central_widget.tab_widget.indexOf(
+                    restarted.central_widget.experimental_page), 0)
+                restarted.close()
+
+    def test_knob_numeric_field_has_room_for_largest_value(self):
+        from PySide6.QtWidgets import QStyle, QStyleOptionSpinBox
+        parameter = Parameter(1, "Test", "", ParameterType.KNOB, [0, 9999])
+        layout = GuiHelper.create_knob_input(parameter, lambda _: None)
+        spin = layout.itemAt(0).widget()
+        spin.resize(spin.minimumWidth(), spin.sizeHint().height())
+        option = QStyleOptionSpinBox()
+        spin.initStyleOption(option)
+        editor = spin.style().subControlRect(QStyle.CC_SpinBox, option, QStyle.SC_SpinBoxEditField, spin)
+        self.assertGreaterEqual(editor.width(), spin.fontMetrics().horizontalAdvance("9999"))
+
+    def test_experimental_tab_is_hidden_without_expert_mode(self):
+        with patch("ui.gui_helper.GuiHelper.is_expert_mode_enabled", return_value=False):
+            window = MainWindow()
+        self.assertEqual(window.central_widget.tab_widget.indexOf(window.central_widget.experimental_page), -1)
+        window.close()
 
     def test_ctx800_disables_user_memory_and_uses_its_tone_list(self):
         from utils.utils import get_all_instruments

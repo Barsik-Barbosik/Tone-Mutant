@@ -12,8 +12,8 @@
 * Displays a log of incoming and outgoing MIDI messages: For monitoring and debugging.
 * Option to send custom MIDI messages.
 * Keyboard navigation and accessible labels; see [Accessibility](ACCESSIBILITY.md).
-* English and Spanish interfaces, selectable in the **Language** menu. Restart to apply a change.
-* Experimental CT-X700/800 readings and snapshots. Experimental editing is disabled by default.
+* English and Spanish interfaces, selectable in **Settings**. Restart to apply a change.
+* Experimental CT-X700/800 readings and snapshots, available after enabling Expert Mode in Settings and restarting. Experimental editing is disabled by default.
 
 ![Application screenshot](screenshot.png)
 

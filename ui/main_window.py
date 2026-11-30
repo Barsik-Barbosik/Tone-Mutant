@@ -1,13 +1,13 @@
-from PySide6.QtGui import QAction, QActionGroup
-from ui.i18n import tr, is_spanish, save_language
+from PySide6.QtGui import QAction
+from ui.i18n import tr
 from functools import partial
 
 from PySide6.QtCore import Qt, QCoreApplication, QSize
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QMainWindow, QSplitter, QStatusBar, QTextBrowser, QWidget, QMenu, QMenuBar, \
-    QToolBar, QCheckBox, QLineEdit, QApplication, QMessageBox
+    QToolBar, QCheckBox, QLineEdit, QApplication
 
-from constants.constants import HOW_TO_SAVE_TONE, CALIBRATION_TONES, CONFIG_FILENAME
+from constants.constants import HOW_TO_SAVE_TONE, CALIBRATION_TONES
 from core import Core
 from models.instrument import Instrument
 from ui.central_widget import CentralWidget
@@ -42,6 +42,7 @@ class MainWindow(QMainWindow):
         self.status_bar.messageChanged.connect(self._remember_status)
 
         self.core = Core(self, self.status_bar)
+        self.expert_mode_enabled = GuiHelper.is_expert_mode_enabled()
 
         self.menu_bar = None
         self.reload_menu_bar()
@@ -160,15 +161,16 @@ class MainWindow(QMainWindow):
         tools_menu.addAction(rename_tone_action)
         tools_menu.addAction(delete_tone_action)
 
-        if GuiHelper.is_expert_mode_enabled():
+        if self.expert_mode_enabled:
             tools_menu.addSeparator()
             tools_menu.addAction(request_parameter_action)
 
         tools_menu.addSeparator()
         experimental_menu = QMenu("&Experimental", self)
-        open_experimental = QAction(tr('Open experimental research'), self)
-        open_experimental.triggered.connect(lambda: self.central_widget.tab_widget.setCurrentWidget(self.central_widget.experimental_page))
-        experimental_menu.addAction(open_experimental)
+        if self.expert_mode_enabled:
+            open_experimental = QAction(tr('Open experimental research'), self)
+            open_experimental.triggered.connect(lambda: self.central_widget.tab_widget.setCurrentWidget(self.central_widget.experimental_page))
+            experimental_menu.addAction(open_experimental)
         if not GuiHelper.has_user_memory():
             experimental_menu.addAction(save_action)
         experimental_menu.addMenu(calibration_tone_menu)
@@ -180,16 +182,6 @@ class MainWindow(QMainWindow):
             delete_tone_action.setEnabled(False)
             user_tone_manager_action.setEnabled(False)
 
-        language_menu = QMenu(tr("&Language"), self)
-        language_group = QActionGroup(language_menu)
-        language_group.setExclusive(True)
-        for code, label in (("en", "English"), ("es", "Español")):
-            action = QAction(label, language_group)
-            action.setCheckable(True)
-            action.setChecked((code == "es") == is_spanish())
-            action.triggered.connect(partial(self._select_language, code))
-            language_menu.addAction(action)
-        self.menu_bar.addMenu(language_menu)
         self.menu_bar.addMenu(tools_menu)
 
         help_menu = QMenu(tr("&Help"), self)
@@ -202,16 +194,6 @@ class MainWindow(QMainWindow):
             self.menu_bar.addMenu(self.actions_menu)
 
         self.setMenuBar(self.menu_bar)
-
-    def _select_language(self, language):
-        try:
-            save_language(CONFIG_FILENAME, language)
-        except OSError as error:
-            QMessageBox.warning(self, tr("Unable to save language"), str(error))
-            self.reload_menu_bar()
-            return
-        QMessageBox.information(self, tr("Restart Required"),
-                                tr("Restart the application to apply the language change."))
 
     def create_calibration_tone_menu(self):
         calibration_tone_menu = QMenu(tr('Calibration tones to verify'), self)

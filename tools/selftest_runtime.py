@@ -39,7 +39,8 @@ def run_selftest(output):
             try:
                 panel = window.central_widget
                 tabs = [panel.tab_widget.tabText(i) for i in range(panel.tab_widget.count())]
-                assert tabs[0] == ("Principales" if spanish else "Main Params") and tabs[-1] == "Experimental", tabs
+                assert tabs[0] == ("Principales" if spanish else "Main Params"), tabs
+                assert ("Experimental" in tabs) == window.expert_mode_enabled, tabs
                 assert Path(resource_path("captures/ctx800-survey-20261019.json")).is_file()
                 assert not NoMidi.sent
                 if spanish:
