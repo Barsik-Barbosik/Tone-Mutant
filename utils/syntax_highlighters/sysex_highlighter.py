@@ -1,5 +1,6 @@
 from PySide6.QtCore import Qt, QRegularExpression
-from PySide6.QtGui import QTextCharFormat, QSyntaxHighlighter
+from PySide6.QtGui import QColor, QPalette, QTextCharFormat, QSyntaxHighlighter
+from PySide6.QtWidgets import QApplication
 
 
 class SysexHighlighter(QSyntaxHighlighter):
@@ -34,8 +35,6 @@ class SysexHighlighter(QSyntaxHighlighter):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.word_formats = self._create_word_formats()
-        self.word_regex = QRegularExpression(r'\b\w+\b')
 
     def _create_word_formats(self):
         """Create and return a list of word index and QTextCharFormat pairs."""
@@ -48,22 +47,31 @@ class SysexHighlighter(QSyntaxHighlighter):
     def _create_text_format(styles):
         """Create a QTextCharFormat object with given styles."""
         text_format = QTextCharFormat()
-        text_format.setForeground(styles['foreground'])
-        text_format.setBackground(styles['background'])
+        dark = QApplication.palette().color(QPalette.Base).lightness() < 128
+        colors = {
+            Qt.gray: ("#555555", "#c5c5c5"),
+            Qt.red: ("#a00000", "#ffb4b4"),
+            Qt.darkGreen: ("#006020", "#9bddaa"),
+            Qt.magenta: ("#820082", "#f0b0f0"),
+            Qt.blue: ("#003f9e", "#b2ccff"),
+        }
+        text_format.setForeground(QColor(colors[styles['foreground']][dark]))
         return text_format
 
     def highlightBlock(self, text):
         """Apply syntax highlighting to a block of text."""
-        self._highlight_word_styles(text)
-        self._highlight_bracketed_text(text)
-        self._highlight_keywords(text, r'F0|F7', Qt.red)
-        self._highlight_prefixed_line(text, "[INFO]", Qt.darkGray)
-        self._highlight_prefixed_line(text, "[ERROR]", Qt.red)
+        if text.lstrip("\u2066").startswith("[ERROR]"):
+            dark = QApplication.palette().color(QPalette.Base).lightness() < 128
+            self._highlight_prefixed_line(text, QColor("#ffb4b4" if dark else "#a00000"))
+        elif QRegularExpression(r"^F0(?:\s+[0-9A-Fa-f]{2})*\s*$").match(text).hasMatch():
+            self._highlight_word_styles(text)
+            dark = QApplication.palette().color(QPalette.Base).lightness() < 128
+            self._highlight_keywords(text, r'F0|F7', QColor("#ffb4b4" if dark else "#a00000"))
 
     def _highlight_word_styles(self, text):
         """Highlight words based on predefined styles."""
         space_positions = self._find_space_positions(text)
-        for word_index, word_format in self.word_formats:
+        for word_index, word_format in self._create_word_formats():
             if word_index < len(space_positions):
                 start_pos = space_positions[word_index] + 1 if space_positions[word_index] > 0 else 0
                 char_count = (
@@ -72,16 +80,6 @@ class SysexHighlighter(QSyntaxHighlighter):
                     else len(text) - start_pos
                 )
                 self.setFormat(start_pos, char_count, word_format)
-
-    def _highlight_bracketed_text(self, text):
-        """Highlight text within brackets."""
-        if "]" in text:
-            try:
-                bracket_position = text.index("]")
-                self.setFormat(0, bracket_position + 1, Qt.darkMagenta)
-                self.setFormat(bracket_position + 1, len(text) - bracket_position - 1, Qt.blue)
-            except ValueError:
-                pass
 
     def _highlight_keywords(self, text, pattern, color):
         """Highlight keywords matching the given pattern."""
@@ -94,12 +92,11 @@ class SysexHighlighter(QSyntaxHighlighter):
             match = matches.next()
             self.setFormat(match.capturedStart(), match.capturedLength(), keyword_format)
 
-    def _highlight_prefixed_line(self, text, prefix, color):
-        """Highlight lines starting with a specific prefix."""
-        if text.startswith(prefix):
-            line_format = QTextCharFormat()
-            line_format.setForeground(color)
-            self.setFormat(0, len(text), line_format)
+    def _highlight_prefixed_line(self, text, color):
+        """Highlight an error using a color suitable for the current palette."""
+        line_format = QTextCharFormat()
+        line_format.setForeground(color)
+        self.setFormat(0, len(text), line_format)
 
     @staticmethod
     def _find_space_positions(text):

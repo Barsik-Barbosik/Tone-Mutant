@@ -1,5 +1,5 @@
 from PySide6.QtGui import QAction
-from PySide6.QtGui import QTextCursor
+from PySide6.QtGui import QTextBlockFormat, QTextCursor
 from ui.i18n import tr
 from collections import deque
 
@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QTextBrowser, QMenu
 
 from constants.constants import LOG_MAX_LEN
 from utils.syntax_highlighters.sysex_highlighter import SysexHighlighter
+from utils.bidi import has_rtl_text, isolate_latin_in_rtl
 
 
 class DequeLog(QTextBrowser):
@@ -42,11 +43,27 @@ class DequeLog(QTextBrowser):
         while True:
             message = self._get_message()
             if message is not None:
-                self.append(message)
+                self._append_message(message)
                 self._apply_log_limit()
             else:
                 break
         # self.moveCursor(self.textCursor().End)
+
+    def _append_message(self, message):
+        cursor = QTextCursor(self.document())
+        cursor.movePosition(QTextCursor.MoveOperation.End)
+        first = self.document().isEmpty()
+        for line in message.split("\n"):
+            rtl = has_rtl_text(line)
+            line = isolate_latin_in_rtl(line)
+            block = QTextBlockFormat()
+            block.setLayoutDirection(Qt.RightToLeft if rtl else Qt.LeftToRight)
+            if first:
+                cursor.setBlockFormat(block)
+            else:
+                cursor.insertBlock(block)
+            cursor.insertText(line)
+            first = False
 
     def _get_message(self):
         try:

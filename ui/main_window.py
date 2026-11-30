@@ -23,6 +23,7 @@ from ui.top_widget_mixer import TopWidgetMixer
 from ui.upload_tone_window import UploadToneWindow
 from ui.user_tone_manager_window import UserToneManagerWindow
 from utils.file_operations import FileOperations
+from utils.bidi import has_rtl_text, isolate_latin_in_rtl
 from utils.utils import resource_path
 
 
@@ -262,7 +263,9 @@ class MainWindow(QMainWindow):
     def _remember_status(self, message):
         # QStatusBar clears timed messages. Keep the last nonempty message readable.
         if message:
-            self.status_history.setText(tr(message))
+            text = tr(message)
+            self.status_history.setLayoutDirection(Qt.RightToLeft if has_rtl_text(text) else Qt.LeftToRight)
+            self.status_history.setText(isolate_latin_in_rtl(text))
 
     def _init_keyboard_navigation(self):
         for shortcut, callback in [
