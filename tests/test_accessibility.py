@@ -185,10 +185,20 @@ class AccessibilityTests(unittest.TestCase):
         window._leave_status()
         self.assertTrue(window.top_widget.tone_name_input.hasFocus())
 
+    def test_status_and_errors_preserve_theme_and_remain_readable(self):
+        window = self.window
+        window.core.show_status_msg("Ready", 0)
+        self.assertEqual(window.status_bar.styleSheet(), "")
+        self.assertEqual(window.status_history.text(), tr("Ready"))
+        window.core.show_error_msg("Example error")
+        self.assertEqual(window.status_bar.styleSheet(), "")
+        self.assertEqual(window.status_history.text(), "Error: Example error")
+        window.status_bar.clearMessage()
+
     def test_action_menu_survives_settings_reload(self):
         self.window.reload_menu_bar()
         menus = [action.menu() for action in self.window.menu_bar.actions()]
-        menu = next(menu for menu in menus if menu.title() == tr("&Actions"))
+        menu = next(menu for menu in menus if menu and menu.title() == tr("&Actions"))
         self.assertEqual([action.text() for action in menu.actions()], [tr(x) for x in ["Refresh", "Generate Tone", "Random Name"]])
 
     def test_settings_has_accessible_language_choices(self):
@@ -198,6 +208,14 @@ class AccessibilityTests(unittest.TestCase):
         self.assertEqual([combo.itemData(i) for i in range(combo.count())], ["en", "es"])
         self.assertNotIn(tr("&Language"), [action.text() for action in self.window.menu_bar.actions()])
         dialog.close()
+
+    def test_settings_action_is_on_menu_bar_and_opens_dialog(self):
+        action = next(action for action in self.window.menu_bar.actions()
+                      if action.text() == tr("&Settings"))
+        self.assertEqual(action.shortcut().toString(), "Ctrl+,")
+        action.trigger()
+        self.assertTrue(self.window.settings_window.isVisible())
+        self.window.settings_window.close()
 
     def test_settings_persists_language_and_expert_mode_for_restart(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -215,10 +233,22 @@ class AccessibilityTests(unittest.TestCase):
                 self.assertTrue(config.getboolean("Expert", "is_expert_mode_enabled"))
                 self.assertEqual(self.window.central_widget.tab_widget.indexOf(
                     self.window.central_widget.experimental_page), -1)
-                with patch("ui.gui_helper.GuiHelper.is_expert_mode_enabled", return_value=True):
+                with patch("ui.gui_helper.GuiHelper.is_expert_mode_enabled",
+                           side_effect=self.patches[2].temp_original):
                     restarted = MainWindow()
                 self.assertGreaterEqual(restarted.central_widget.tab_widget.indexOf(
                     restarted.central_widget.experimental_page), 0)
+                self.assertIn("&Experimental", [action.text() for action in restarted.menu_bar.actions()])
+                restarted.close()
+                config.set("Expert", "is_expert_mode_enabled", "false")
+                with open(path, "w", encoding="utf-8") as output:
+                    config.write(output)
+                with patch("ui.gui_helper.GuiHelper.is_expert_mode_enabled",
+                           side_effect=self.patches[2].temp_original):
+                    restarted = MainWindow()
+                self.assertEqual(restarted.central_widget.tab_widget.indexOf(
+                    restarted.central_widget.experimental_page), -1)
+                self.assertNotIn("&Experimental", [action.text() for action in restarted.menu_bar.actions()])
                 restarted.close()
 
     def test_knob_numeric_field_has_room_for_largest_value(self):
@@ -235,7 +265,18 @@ class AccessibilityTests(unittest.TestCase):
     def test_experimental_tab_is_hidden_without_expert_mode(self):
         with patch("ui.gui_helper.GuiHelper.is_expert_mode_enabled", return_value=False):
             window = MainWindow()
+        window.resize(1280, 800)
+        window.show()
+        self.app.processEvents()
         self.assertEqual(window.central_widget.tab_widget.indexOf(window.central_widget.experimental_page), -1)
+        self.assertFalse(window.central_widget.experimental_page.isVisible())
+        self.assertNotIn("&Experimental", [action.text() for action in window.menu_bar.actions()])
+        tabs = window.central_widget.tab_widget
+        tab_bar = tabs.tabBar()
+        point = tab_bar.tabRect(1).center()
+        self.assertIs(self.app.widgetAt(tab_bar.mapToGlobal(point)), tab_bar)
+        QTest.mouseClick(tab_bar, Qt.LeftButton, pos=point)
+        self.assertEqual(tabs.currentIndex(), 1)
         window.close()
 
     def test_ctx800_disables_user_memory_and_uses_its_tone_list(self):

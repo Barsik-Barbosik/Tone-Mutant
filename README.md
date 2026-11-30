@@ -33,7 +33,7 @@ You can download existing executables from [here](https://github.com/Barsik-Barb
 1. Place the application in a writable directory (a configuration file will be created in the same folder).
 2. Connect the synthesizer to your PC using a USB cable and turn the synthesizer on.
 3. Run **Tone Mutant**.
-4. Open the **File** menu and go to **Settings** to configure the MIDI input and output ports.
+4. Open **Settings** from the menu bar to configure the MIDI input and output ports.
 5. Once set up, try turning the knobs on your synthesizer to control the parameters.
 
 The **Synchronize Tone** button is used to synchronize data from the synthesizer to the computer. It's provided as a backup, because even though the program has auto-sync, it may fail to trigger if instruments are changed too frequently. Additionally, this button can be used to retrieve tone data if the synthesizer was powered on after **Tone Mutant** was already running.
@@ -48,7 +48,7 @@ To run the application directly in Python, follow these steps:
 ### Dependencies
 Make sure you have the following dependencies installed:
 
-- **Python 3.12**
+- **Python 3.14**
 - **PySide6 Essentials 6.10.3** (Qt for Python)
 - **rtmidi2 1.5.0** (a Python binding for the RtMidi C++ library)
 
@@ -57,7 +57,7 @@ Use [uv](https://docs.astral.sh/uv/) to create an environment and install the de
 uv venv
 uv pip install -r requirements-desktop.txt
 ```
-The `.python-version` file selects Python 3.12 when creating a new environment.
+The `.python-version` file selects Python 3.14 when creating a new environment.
 
 ### Running the Application
 1. Clone or download the source code.
@@ -83,7 +83,7 @@ uv venv
 uv pip install -r requirements-build.txt
 uv run python tools/build_portable.py
 ```
-The script produces `dist/ToneMutant-ES-Windows-x64.zip` and `dist/SHA256.txt`.
+The script produces `dist/ToneMutant-Windows-x64.zip` and its `.sha256` checksum file.
 
 ## Acknowledgments
 I would like to thank GitHub user **michgz** for his project ["Tone Tyrant for Casio"](https://github.com/michgz/tonetyrant).

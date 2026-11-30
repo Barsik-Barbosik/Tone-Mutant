@@ -35,6 +35,7 @@ class MainWindow(QMainWindow):
         self.status_bar = QStatusBar(self)
         self.setStatusBar(self.status_bar)
         self.status_history = QLineEdit(tr("Ready"), self)
+        self.status_history.setObjectName("status-history")
         self.status_history.setReadOnly(True)
         self.status_history.setAccessibleName(tr("Latest status message"))
         self.status_history.setAccessibleDescription(tr("F8 opens the latest message. Escape returns to the editor."))
@@ -101,7 +102,7 @@ class MainWindow(QMainWindow):
         save_action.setStatusTip(tr("Save tone as a TON file"))
         save_action.triggered.connect(self.show_save_ton_dialog)
 
-        midi_settings_action = QAction(QIcon(resource_path('resources/settings.png')), tr("Settings"), self)
+        midi_settings_action = QAction(QIcon(resource_path('resources/settings.png')), tr("&Settings"), self)
         midi_settings_action.setShortcut("Ctrl+,")
         midi_settings_action.setStatusTip(tr("Open settings"))
         midi_settings_action.triggered.connect(self.show_settings)
@@ -149,10 +150,9 @@ class MainWindow(QMainWindow):
         if GuiHelper.has_user_memory():
             file_menu.addAction(save_action)
         file_menu.addSeparator()
-        file_menu.addAction(midi_settings_action)
-        file_menu.addSeparator()
         file_menu.addAction(exit_action)
         self.menu_bar.addMenu(file_menu)
+        self.menu_bar.addAction(midi_settings_action)
 
         tools_menu = QMenu(tr("&Synthesizer Tools"), self)
         tools_menu.addAction(user_tone_manager_action)
@@ -165,16 +165,15 @@ class MainWindow(QMainWindow):
             tools_menu.addSeparator()
             tools_menu.addAction(request_parameter_action)
 
-        tools_menu.addSeparator()
-        experimental_menu = QMenu("&Experimental", self)
         if self.expert_mode_enabled:
+            experimental_menu = QMenu("&Experimental", self)
             open_experimental = QAction(tr('Open experimental research'), self)
             open_experimental.triggered.connect(lambda: self.central_widget.tab_widget.setCurrentWidget(self.central_widget.experimental_page))
             experimental_menu.addAction(open_experimental)
-        if not GuiHelper.has_user_memory():
-            experimental_menu.addAction(save_action)
-        experimental_menu.addMenu(calibration_tone_menu)
-        self.menu_bar.addMenu(experimental_menu)
+            if not GuiHelper.has_user_memory():
+                experimental_menu.addAction(save_action)
+            experimental_menu.addMenu(calibration_tone_menu)
+            self.menu_bar.addMenu(experimental_menu)
 
         if not GuiHelper.has_user_memory():
             upload_tone_action.setEnabled(False)

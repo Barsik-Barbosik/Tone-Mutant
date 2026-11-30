@@ -21,6 +21,15 @@ QSpinBox {
     background-color: palette(base);
 }
 
+QStatusBar, #status-history {
+    background-color: palette(window);
+    color: palette(window-text);
+}
+
+#status-history {
+    border: none;
+}
+
 QButton#toolbar {
     background-color: #1B998B;
     color: #FFFFFF;

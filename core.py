@@ -588,7 +588,6 @@ class Core(QObject):
     @Slot(str, int)
     def show_status_msg(self, text: str, msecs: int):
         if not self.is_status_bar_update_on_pause:
-            self.status_bar.setStyleSheet("background-color: white; color: black")
             self.status_bar.showMessage(tr(text), msecs)
 
     @Slot(str)
@@ -599,7 +598,6 @@ class Core(QObject):
             self.error_message_signal.emit(text)
             return
         self.log("[ERROR] " + text)
-        self.status_bar.setStyleSheet("background-color: white; color: red")
         self.status_bar.showMessage("Error: " + tr(text), 5000)
 
         self.main_window.loading_animation.stop()

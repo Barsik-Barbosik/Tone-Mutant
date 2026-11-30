@@ -14,13 +14,14 @@ import PyInstaller.__main__
 
 def build():
     root = Path(__file__).resolve().parents[1]
-    release_root = root / "dist" / "1.4-qt6"
-    distribution = release_root / "ToneMutant-ES"
-    assert distribution.resolve().is_relative_to(root.resolve())
+    output_root = Path(os.environ.get("TONE_MUTANT_BUILD_OUTPUT", root / "dist")).resolve()
+    release_root = output_root / "1.4-qt6"
+    distribution = release_root / "ToneMutant"
+    assert distribution.resolve().is_relative_to(output_root)
     os.chdir(root)
     qt_translation = Path(PySide6.__file__).parent / "translations" / "qtbase_es.qm"
     PyInstaller.__main__.run([
-        "--noconfirm", "--onedir", "--windowed", "--name=ToneMutant-ES",
+        "--noconfirm", "--onedir", "--windowed", "--name=ToneMutant",
         "--icon=" + str(root / "resources/note.ico"), "--distpath=" + str(release_root), "--workpath=.runtime/build/cache",
         "--specpath=.runtime/build", "--paths=" + str(root),
         "--add-data=" + str(root / "resources") + os.pathsep + "resources",
@@ -62,11 +63,11 @@ def build():
     # Refuse to publish a package that cannot import Qt or load its resources.
     with tempfile.TemporaryDirectory(prefix="tone-mutant-check-") as directory:
         report = Path(directory) / "arranque.json"
-        subprocess.run([str(distribution / "ToneMutant-ES.exe"), "--self-test", str(report)],
+        subprocess.run([str(distribution / "ToneMutant.exe"), "--self-test", str(report)],
                        cwd=directory, timeout=30, check=True)
         if not json.loads(report.read_text(encoding="utf-8")).get("ok"):
             raise RuntimeError("Executable startup self-test failed")
-    archive = root / "dist" / "ToneMutant-ES-Windows-x64.zip"
+    archive = output_root / "ToneMutant-Windows-x64.zip"
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as package:
         for file in sorted(distribution.rglob("*")):
             if file.is_file(): package.write(file, file.relative_to(release_root))
@@ -75,7 +76,8 @@ def build():
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             hasher.update(chunk)
     digest = hasher.hexdigest()
-    (root / "dist" / "SHA256.txt").write_text(digest + "  " + archive.name + "\n", encoding="ascii")
+    archive.with_suffix(archive.suffix + ".sha256").write_text(
+        digest + "  " + archive.name + "\n", encoding="ascii")
     print("Portable:", archive)
 
 

@@ -137,6 +137,7 @@ STRINGS.update({'Open experimental research': 'Abrir investigación experimental
 
 
 _language = "en"
+STRINGS["&Settings"] = "&Configuración"
 STRINGS.update({
     "Language:": "Idioma:",
     "Language": "Idioma",

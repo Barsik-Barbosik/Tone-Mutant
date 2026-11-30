@@ -1,14 +1,14 @@
 TONE MUTANT — WINDOWS X64 PORTABLE
 
-Extract the entire ZIP into a writable folder and open ToneMutant-ES.exe.
+Extract the entire ZIP into a writable folder and open ToneMutant.exe.
 Keep the _internal folder next to the executable. Python is not required to run it.
 
-The interface defaults to English. Choose English or Español in the Language menu;
+The interface defaults to English. Choose English or Español in Settings;
 restart the application to apply the saved setting.
 
 FIRST USE
 1. Connect and turn on the keyboard over USB MIDI.
-2. Open Settings with Ctrl+, and choose the synthesizer model and MIDI input/output ports.
+2. Open Settings from the menu bar or with Ctrl+, and choose the synthesizer model and MIDI ports.
 3. Confirm and press F5 to synchronize. Settings are saved in config.cfg.
 4. Use Ctrl+S and Ctrl+O to save and open JSON tone files.
 
@@ -19,7 +19,8 @@ F8: focus the latest status message. Escape returns to the previous control.
 Alt: access menus. See fuentes/ACCESSIBILITY.md for the full shortcut list.
 
 EXPERIMENTAL FEATURES
-The Experimental tab contains readings, snapshots, and controls under investigation.
+Enable Expert Mode in Settings and restart to show the Experimental tab, which contains
+readings, snapshots, and controls under investigation.
 Initial readings are historical captures, not necessarily the current instrument state.
 Experimental editing is disabled until explicitly enabled; unidentified addresses are read-only.
 CT-X800 TON export remains experimental.

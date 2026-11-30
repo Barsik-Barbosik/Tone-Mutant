@@ -56,6 +56,9 @@ class CentralWidget(QWidget):
         self.experimental_page = ExperimentalPage(self)
         if parent.expert_mode_enabled:
             self.tab_widget.addTab(self.experimental_page, "Experimental")
+        else:
+            # A child omitted from a layout would otherwise appear over the tab bar.
+            self.experimental_page.hide()
         tab_names = [TabName.MAIN_PARAMETERS, TabName.DSP_1, TabName.DSP_2, TabName.DSP_3,
                      TabName.DSP_4, TabName.ADVANCED_PARAMETERS, TabName.JSON, TabName.EXPERIMENTAL]
         for index, name in enumerate(tab_names[:self.tab_widget.count()]):
