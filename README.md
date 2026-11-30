@@ -35,7 +35,7 @@ You can download existing executables from [here](https://github.com/Barsik-Barb
 1. Place the application in a writable directory (a configuration file will be created in the same folder).
 2. Connect the synthesizer to your PC using a USB cable and turn the synthesizer on.
 3. Run **Tone Mutant**.
-4. Open **Settings** from the toolbar or menu bar to configure the MIDI input and output ports.
+4. Open **Settings** from the toolbar or File menu to configure the MIDI input and output ports.
 5. Once set up, try turning the knobs on your synthesizer to control the parameters.
 
 The **Synchronize Tone** button is used to synchronize data from the synthesizer to the computer. It's provided as a backup, because even though the program has auto-sync, it may fail to trigger if instruments are changed too frequently. Additionally, this button can be used to retrieve tone data if the synthesizer was powered on after **Tone Mutant** was already running.

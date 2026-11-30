@@ -153,9 +153,10 @@ class MainWindow(QMainWindow):
         if GuiHelper.has_user_memory():
             file_menu.addAction(save_action)
         file_menu.addSeparator()
+        file_menu.addAction(midi_settings_action)
+        file_menu.addSeparator()
         file_menu.addAction(exit_action)
         self.menu_bar.addMenu(file_menu)
-        self.menu_bar.addAction(midi_settings_action)
 
         tools_menu = QMenu(tr("&Synthesizer Tools"), self)
         tools_menu.addAction(user_tone_manager_action)
@@ -243,6 +244,12 @@ class MainWindow(QMainWindow):
         toolbar.addAction(random_tone_action)
         toolbar.addWidget(self.change_parent_tone_checkbox)
         self.top_widget.add_random_name_action(random_name_action, name_help)
+
+        # Add a small gap after each icon without changing the menu action text.
+        for action in (settings_action, refresh_action, random_tone_action):
+            button = toolbar.widgetForAction(action)
+            button.setText("\u2002" + action.text())
+            button.setAccessibleName(action.text())
 
         # Toolbar buttons are also reachable through the menu with Alt.
         self.actions_menu = QMenu(tr("&Actions"), self)

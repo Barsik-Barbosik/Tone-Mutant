@@ -209,9 +209,11 @@ class AccessibilityTests(unittest.TestCase):
         self.assertNotIn(tr("&Language"), [action.text() for action in self.window.menu_bar.actions()])
         dialog.close()
 
-    def test_settings_action_is_on_menu_bar_and_opens_dialog(self):
-        action = next(action for action in self.window.menu_bar.actions()
-                      if action.text() == tr("&Settings"))
+    def test_settings_action_is_in_file_menu_and_opens_dialog(self):
+        file_menu = next(action.menu() for action in self.window.menu_bar.actions()
+                         if action.text() == tr("&File"))
+        action = next(action for action in file_menu.actions() if action.text() == tr("&Settings"))
+        self.assertNotIn(tr("&Settings"), [item.text() for item in self.window.menu_bar.actions()])
         self.assertEqual(action.shortcut().toString(), "Ctrl+,")
         action.trigger()
         self.assertTrue(self.window.settings_window.isVisible())
@@ -224,6 +226,10 @@ class AccessibilityTests(unittest.TestCase):
         self.assertEqual([action.text() for action in actions[:2]], [tr("Settings"), tr("Refresh")])
         button = toolbar.widgetForAction(actions[0])
         self.assertTrue(button.isEnabled())
+        for action in (actions[0], actions[1], next(action for action in actions if action.text() == tr("Generate Tone"))):
+            control = toolbar.widgetForAction(action)
+            self.assertEqual(control.text(), "\u2002" + action.text())
+            self.assertEqual(control.accessibleName(), action.text())
         button.click()
         self.assertTrue(self.window.settings_window.isVisible())
         self.window.settings_window.close()
