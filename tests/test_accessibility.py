@@ -205,7 +205,7 @@ class AccessibilityTests(unittest.TestCase):
         dialog = SettingsWindow(self.window)
         combo = dialog.language_combo
         self.assertEqual(combo.accessibleName(), tr("Language"))
-        self.assertEqual([combo.itemData(i) for i in range(combo.count())], ["en", "es"])
+        self.assertEqual([combo.itemData(i) for i in range(combo.count())], ["en", "es", "fa"])
         self.assertNotIn(tr("&Language"), [action.text() for action in self.window.menu_bar.actions()])
         dialog.close()
 

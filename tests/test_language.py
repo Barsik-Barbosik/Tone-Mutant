@@ -46,7 +46,29 @@ class LanguageTests(unittest.TestCase):
                                              sorted(re.findall(r"\{[^}]*\}", translation.text)), source)
                             self.assertEqual(re.findall(r"<[^>]*>", source),
                                              re.findall(r"<[^>]*>", translation.text), source)
-        self.assertTrue({"es"}.issubset({code for _, code in available_languages()}))
+        self.assertTrue({"es", "fa"}.issubset({code for _, code in available_languages()}))
+
+    def test_persian_uses_rtl_and_native_translations(self):
+        app = QApplication.instance() or QApplication([])
+        previous = os.environ.get("TONE_MUTANT_LANGUAGE")
+        try:
+            os.environ["TONE_MUTANT_LANGUAGE"] = "fa"
+            self.assertEqual(tr("Settings"), "تنظیمات")
+            self.assertEqual(tr("Random Name"), "نام تصادفی")
+            self.assertTrue(install_qt_language(app))
+            self.assertEqual(app.layoutDirection(), Qt.RightToLeft)
+            self.assertEqual(next(label for label, code in available_languages() if code == "fa"), "فارسی")
+            self.assertTrue(install_qt_language(app, "en"))
+            self.assertEqual(app.layoutDirection(), Qt.LeftToRight)
+        finally:
+            if hasattr(app, "native_translator"):
+                app.removeTranslator(app.native_translator)
+            app.setLayoutDirection(Qt.LeftToRight)
+            QLocale.setDefault(QLocale("en"))
+            if previous is None:
+                os.environ.pop("TONE_MUTANT_LANGUAGE", None)
+            else:
+                os.environ["TONE_MUTANT_LANGUAGE"] = previous
 
     def test_table_headers_follow_selected_language(self):
         app = QApplication.instance() or QApplication([])
@@ -86,6 +108,11 @@ class LanguageTests(unittest.TestCase):
                 self.assertEqual(config.get("Midi", "InPort"), "Example")
                 save_language(path, "en")
                 self.assertEqual(load_language(path), "en")
+                save_language(path, "fa")
+                self.assertEqual(load_language(path), "fa")
+                self.assertEqual(tr("Settings"), "تنظیمات")
+                save_language(path, "en")
+                load_language(path)
         finally:
             if original is not None:
                 os.environ["TONE_MUTANT_LANGUAGE"] = original

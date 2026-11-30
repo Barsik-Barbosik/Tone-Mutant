@@ -3,7 +3,7 @@ TONE MUTANT — WINDOWS X64 PORTABLE
 Extract the entire ZIP into a writable folder and open ToneMutant.exe.
 Keep the _internal folder next to the executable. Python is not required to run it.
 
-The interface defaults to English. Choose English or Español in Settings;
+The interface defaults to English. Choose English, Español or فارسی in Settings;
 restart the application to apply the saved setting.
 
 FIRST USE

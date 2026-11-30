@@ -1,6 +1,6 @@
 # Accessibility and experimental features
 
-Tone Mutant starts in English. The **Language / Idioma** control in Settings offers English and Español; the
+Tone Mutant starts in English. The Language control in Settings offers English, Español and فارسی; the
 selection is saved in `config.cfg` and takes effect after restarting the application.
 
 ## Keyboard navigation

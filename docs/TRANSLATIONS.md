@@ -20,3 +20,6 @@ against the source. For a new language, copy the source catalog to `translations
 and lists its native language name in Settings; choosing it takes effect after restart. Untranslated
 entries fall back to English. The portable build bundles application catalogs and matching Qt native
 dialog translations where Qt provides them.
+
+The Persian catalog was initially machine-translated and needs review by a Persian-speaking user,
+especially for MIDI and synthesizer terminology. Persian uses a right-to-left interface layout.
