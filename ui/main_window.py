@@ -214,6 +214,10 @@ class MainWindow(QMainWindow):
         toolbar.setMovable(False)
         toolbar.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)  # show both icon and text
 
+        settings_action = QAction(QIcon(resource_path("resources/settings.png")), tr("Settings"), self)
+        settings_action.setStatusTip(tr("Open settings"))
+        settings_action.triggered.connect(self.show_settings)
+
         refresh_action = QAction(QIcon(resource_path("resources/refresh.png")), tr("Refresh"), self)
         refresh_action.setShortcut("F5")
         refresh_action.setStatusTip(tr("Synchronize params from the synthesizer to the computer"))
@@ -228,6 +232,7 @@ class MainWindow(QMainWindow):
         random_name_action.setStatusTip(tr("Generate random tone name"))
         random_name_action.triggered.connect(self.core.generate_random_name)
 
+        toolbar.addAction(settings_action)
         toolbar.addAction(refresh_action)
         toolbar.addSeparator()
         toolbar.addAction(random_tone_action)

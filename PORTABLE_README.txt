@@ -8,7 +8,7 @@ restart the application to apply the saved setting.
 
 FIRST USE
 1. Connect and turn on the keyboard over USB MIDI.
-2. Open Settings from the menu bar or with Ctrl+, and choose the synthesizer model and MIDI ports.
+2. Open Settings from the toolbar, menu bar or with Ctrl+, and choose the synthesizer model and MIDI ports.
 3. Confirm and press F5 to synchronize. Settings are saved in config.cfg.
 4. Use Ctrl+S and Ctrl+O to save and open JSON tone files.
 

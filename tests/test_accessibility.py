@@ -217,6 +217,17 @@ class AccessibilityTests(unittest.TestCase):
         self.assertTrue(self.window.settings_window.isVisible())
         self.window.settings_window.close()
 
+    def test_settings_toolbar_button_precedes_refresh_and_opens_dialog(self):
+        from PySide6.QtWidgets import QToolBar
+        toolbar = self.window.findChild(QToolBar, "toolbar")
+        actions = toolbar.actions()
+        self.assertEqual([action.text() for action in actions[:2]], [tr("Settings"), tr("Refresh")])
+        button = toolbar.widgetForAction(actions[0])
+        self.assertTrue(button.isEnabled())
+        button.click()
+        self.assertTrue(self.window.settings_window.isVisible())
+        self.window.settings_window.close()
+
     def test_settings_persists_language_and_expert_mode_for_restart(self):
         with tempfile.TemporaryDirectory() as directory:
             path = str(Path(directory) / "config.cfg")
