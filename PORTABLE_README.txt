@@ -21,6 +21,7 @@ Alt: access menus. See fuentes/ACCESSIBILITY.md for the full shortcut list.
 EXPERIMENTAL FEATURES
 Enable Expert Mode in Settings and restart to show the Experimental tab, which contains
 readings, snapshots, and controls under investigation.
+The read-only JSON inspection tab also requires Expert Mode; JSON file open and save do not.
 Initial readings are historical captures, not necessarily the current instrument state.
 Experimental editing is disabled until explicitly enabled; unidentified addresses are read-only.
 CT-X800 TON export remains experimental.

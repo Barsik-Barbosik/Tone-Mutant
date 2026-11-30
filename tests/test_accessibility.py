@@ -250,6 +250,8 @@ class AccessibilityTests(unittest.TestCase):
                 self.assertGreaterEqual(restarted.central_widget.tab_widget.indexOf(
                     restarted.central_widget.experimental_page), 0)
                 self.assertIn("&Experimental", [action.text() for action in restarted.menu_bar.actions()])
+                self.assertIn("JSON", [restarted.central_widget.tab_widget.tabText(i)
+                                       for i in range(restarted.central_widget.tab_widget.count())])
                 restarted.close()
                 config.set("Expert", "is_expert_mode_enabled", "false")
                 with open(path, "w", encoding="utf-8") as output:
@@ -260,6 +262,8 @@ class AccessibilityTests(unittest.TestCase):
                 self.assertEqual(restarted.central_widget.tab_widget.indexOf(
                     restarted.central_widget.experimental_page), -1)
                 self.assertNotIn("&Experimental", [action.text() for action in restarted.menu_bar.actions()])
+                self.assertNotIn("JSON", [restarted.central_widget.tab_widget.tabText(i)
+                                          for i in range(restarted.central_widget.tab_widget.count())])
                 restarted.close()
 
     def test_knob_numeric_field_has_room_for_largest_value(self):
@@ -282,6 +286,12 @@ class AccessibilityTests(unittest.TestCase):
         self.assertEqual(window.central_widget.tab_widget.indexOf(window.central_widget.experimental_page), -1)
         self.assertFalse(window.central_widget.experimental_page.isVisible())
         self.assertNotIn("&Experimental", [action.text() for action in window.menu_bar.actions()])
+        self.assertNotIn("JSON", [window.central_widget.tab_widget.tabText(i)
+                                  for i in range(window.central_widget.tab_widget.count())])
+        file_menu = next(action.menu() for action in window.menu_bar.actions()
+                         if action.text() == tr("&File"))
+        self.assertIn(tr("Open Tone (JSON)"), [action.text() for action in file_menu.actions()])
+        self.assertIn(tr("Save Tone (JSON)"), [action.text() for action in file_menu.actions()])
         tabs = window.central_widget.tab_widget
         tab_bar = tabs.tabBar()
         point = tab_bar.tabRect(1).center()

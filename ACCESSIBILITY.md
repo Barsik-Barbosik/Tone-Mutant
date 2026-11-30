@@ -28,7 +28,7 @@ the application does not provide a separate speech synthesizer or NVDA-specific 
 
 ## Experimental features
 
-Enable Expert Mode in Settings and restart to show the Experimental tab. The tab contains read-only address queries and snapshots, controls under investigation,
+Enable Expert Mode in Settings and restart to show the read-only JSON inspection and Experimental tabs. Opening and saving JSON tone files remains available in either mode. The Experimental tab contains read-only address queries and snapshots, controls under investigation,
 and open questions. Initial readings come from an earlier capture, not necessarily the current
 keyboard state; each row identifies its source. A timed-out query leaves the previous reading in place.
 Unknown addresses cannot be written. Experimental parameter editing and hidden DSP effects require

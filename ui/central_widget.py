@@ -26,10 +26,6 @@ class CentralWidget(QWidget):
         super().__init__(parent, *args, **kwargs)
         self.core = parent.core
 
-        self.json_view_tab_textbox = QTextBrowser()
-        self.json_view_tab_textbox.setAccessibleName(tr("Tone JSON"))
-        JsonHighlighter(self.json_view_tab_textbox.document())
-
         self.dsp_page_1 = DspPage(self, 0)
         self.dsp_page_2 = DspPage(self, 1)
         self.dsp_page_3 = DspPage(self, 2)
@@ -52,7 +48,8 @@ class CentralWidget(QWidget):
         self.tab_widget.addTab(self.dsp_page_3, GuiHelper.get_white_icon(), tr(TabName.DSP_3.value))
         self.tab_widget.addTab(self.dsp_page_4, GuiHelper.get_white_icon(), tr(TabName.DSP_4.value))
         self.tab_widget.addTab(self.create_advanced_params_page(), tr(TabName.ADVANCED_PARAMETERS.value))
-        self.tab_widget.addTab(self.create_json_view_page(), tr(TabName.JSON.value))
+        if parent.expert_mode_enabled:
+            self.tab_widget.addTab(self.create_json_view_page(), tr(TabName.JSON.value))
         self.experimental_page = ExperimentalPage(self)
         if parent.expert_mode_enabled:
             self.tab_widget.addTab(self.experimental_page, "Experimental")
@@ -205,6 +202,9 @@ class CentralWidget(QWidget):
         self.core.change_instrument_by_id_from_list(instrument_id)
 
     def create_json_view_page(self) -> QWidget:
+        self.json_view_tab_textbox = QTextBrowser()
+        self.json_view_tab_textbox.setAccessibleName(tr("Tone JSON"))
+        JsonHighlighter(self.json_view_tab_textbox.document())
         json_view_page = QWidget(self)
         hbox_layout = QHBoxLayout()
         hbox_layout.addWidget(self.json_view_tab_textbox)
