@@ -276,12 +276,26 @@ class AccessibilityTests(unittest.TestCase):
             )
             for tone, volume_layout, pan_layout in fields:
                 volume, pan = volume_layout.itemAt(0).widget(), pan_layout.itemAt(0).widget()
-                self.assertEqual(tone.width(), volume.width())
-                self.assertEqual(tone.width(), pan.width())
-                self.assertEqual(tone.mapToGlobal(tone.rect().topLeft()).x(),
-                                 volume.mapToGlobal(volume.rect().topLeft()).x())
-                self.assertEqual(tone.mapToGlobal(tone.rect().topLeft()).x(),
+                self.assertEqual(volume.width(), pan.width())
+                self.assertEqual(volume.mapToGlobal(volume.rect().topLeft()).x(),
                                  pan.mapToGlobal(pan.rect().topLeft()).x())
+                tone_left = tone.mapToGlobal(tone.rect().topLeft()).x()
+                volume_left = volume.mapToGlobal(volume.rect().topLeft()).x()
+                if tone is mixer.tone_name_input:
+                    self.assertEqual(tone.width(), volume.width())
+                    self.assertEqual(tone_left, volume_left)
+                else:
+                    knob = volume_layout.itemAt(1).widget()
+                    knob_left = knob.mapToGlobal(knob.rect().topLeft()).x()
+                    self.assertEqual(tone_left, min(volume_left, knob_left))
+                    self.assertEqual(tone_left + tone.width(),
+                                     max(volume_left + volume.width(), knob_left + knob.width()))
+                    from PySide6.QtWidgets import QStyle, QStyleOptionComboBox
+                    option = QStyleOptionComboBox()
+                    tone.initStyleOption(option)
+                    editable = tone.style().subControlRect(QStyle.CC_ComboBox, option,
+                                                          QStyle.SC_ComboBoxEditField, tone)
+                    self.assertGreaterEqual(editable.width(), tone.fontMetrics().horizontalAdvance("002 - GrandPno"))
             name = mixer.tone_name_input.geometry()
             button = mixer.random_name_button.geometry()
             gap = button.left() - name.right() - 1 if direction == Qt.LeftToRight else name.left() - button.right() - 1

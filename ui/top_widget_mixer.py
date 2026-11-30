@@ -2,13 +2,17 @@ from ui.i18n import tr
 from PySide6.QtCore import Slot, Signal, Qt, QSignalBlocker
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QWidget, QLabel, QHBoxLayout, QFrame, QGridLayout, QComboBox, QSizePolicy, QSpacerItem, \
-    QLineEdit, QToolButton
+    QLineEdit, QToolButton, QStyle, QStyleOptionComboBox
 
 from constants.constants import DEFAULT_TONE_NAME
 from constants.enums import ParameterType
 from models.parameter import AdvancedParameter
 from ui.gui_helper import GuiHelper
 from utils.utils import get_all_instruments
+
+MIXER_FIELD_WIDTH = 130
+MIXER_CONTROL_SPACING = 4
+MIXER_REFERENCE_TONE_LABEL = "000 - GrandPno"
 
 
 class TopWidgetMixer(QWidget):
@@ -76,7 +80,7 @@ class TopWidgetMixer(QWidget):
         tone_name_input.setAccessibleName(tr("Current tone name"))
         tone_name_input.setAccessibleDescription(tr("Up to 8 characters."))
         tone_name_input.setMaxLength(8)
-        tone_name_input.setFixedWidth(130)
+        tone_name_input.setFixedWidth(MIXER_FIELD_WIDTH)
         tone_name_input.setAlignment(Qt.AlignCenter)
         font = QFont()
         font.setPointSize(14)
@@ -127,7 +131,7 @@ class TopWidgetMixer(QWidget):
         if tone_widget:
             self.tone_name_layout = QHBoxLayout()
             self.tone_name_layout.setContentsMargins(0, 0, 0, 0)
-            self.tone_name_layout.setSpacing(4)
+            self.tone_name_layout.setSpacing(MIXER_CONTROL_SPACING)
             self.tone_name_layout.addWidget(tone_widget)
             self.tone_name_layout.addStretch()
             frame_layout.addLayout(self.tone_name_layout, 0, 2)
@@ -136,7 +140,7 @@ class TopWidgetMixer(QWidget):
             tone_combo = QComboBox()
             tone_combo.setAccessibleName(tr(label + " Tone"))
             tone_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-            tone_combo.setFixedWidth(130)
+            tone_combo.setFixedWidth(MIXER_FIELD_WIDTH)
             self.populate_tone_combo(tone_combo)
             if tone_change_handler:
                 tone_combo.currentIndexChanged.connect(tone_change_handler)
@@ -152,6 +156,7 @@ class TopWidgetMixer(QWidget):
         frame_layout.addWidget(QLabel(tr("Vol:")), 1, 1)
         volume_knob_layout = GuiHelper.create_knob_input(volume_var, self.on_knob_change)
         volume_knob_layout.setContentsMargins(0, 0, 0, 0)
+        volume_knob_layout.setSpacing(MIXER_CONTROL_SPACING)
         volume_knob_layout.addStretch()
         if volume_knob_name:
             setattr(self, volume_knob_name, volume_knob_layout)
@@ -161,6 +166,7 @@ class TopWidgetMixer(QWidget):
         frame_layout.addWidget(QLabel(tr("Pan:")), 2, 1)
         pan_knob_layout = GuiHelper.create_knob_input(pan_var, self.on_knob_change)
         pan_knob_layout.setContentsMargins(0, 0, 0, 0)
+        pan_knob_layout.setSpacing(MIXER_CONTROL_SPACING)
         pan_knob_layout.addStretch()
         if pan_knob_name:
             setattr(self, pan_knob_name, pan_knob_layout)
@@ -168,9 +174,19 @@ class TopWidgetMixer(QWidget):
 
         volume_input = volume_knob_layout.itemAt(0).widget()
         pan_input = pan_knob_layout.itemAt(0).widget()
-        field_width = max(130, volume_input.minimumWidth(), pan_input.minimumWidth())
-        for field in (tone_field, volume_input, pan_input):
-            field.setFixedWidth(field_width)
+        field_width = max(MIXER_FIELD_WIDTH, volume_input.minimumWidth(), pan_input.minimumWidth())
+        knob_width = volume_knob_layout.itemAt(1).widget().width()
+        if not tone_widget:
+            option = QStyleOptionComboBox()
+            tone_field.initStyleOption(option)
+            text_area = tone_field.style().subControlRect(QStyle.CC_ComboBox, option,
+                                                         QStyle.SC_ComboBoxEditField, tone_field)
+            chrome_width = tone_field.width() - text_area.width()
+            label_width = tone_field.fontMetrics().horizontalAdvance(MIXER_REFERENCE_TONE_LABEL)
+            field_width = max(field_width, label_width + chrome_width - MIXER_CONTROL_SPACING - knob_width)
+        volume_input.setFixedWidth(field_width)
+        pan_input.setFixedWidth(field_width)
+        tone_field.setFixedWidth(field_width if tone_widget else field_width + MIXER_CONTROL_SPACING + knob_width)
 
         return frame
 
