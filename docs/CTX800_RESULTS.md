@@ -1,184 +1,185 @@
-# Resultados del CT-X800: lecturas y pruebas automatizadas
+# CT-X800 results: readings and automated tests
 
-Fecha: 19 de octubre de 2026. Instrumento identificado por el usuario como CT-X800.
-Puertos detectados: CASIO USB-MIDI 0 (entrada) y CASIO USB-MIDI 1 (salida).
-Los mensajes de prueba usaron IPR (acción 00), categoría 3, memoria 3 y conjunto 0.
-No se enviaron escrituras IPS, cambios de programa ni notas durante estas capturas.
+Date: October 19, 2026. The user identified the instrument as a CT-X800.
+Detected ports: CASIO USB-MIDI 0 (input) and CASIO USB-MIDI 1 (output).
+Test messages used IPR (action 00), category 3, memory 3, and set 0.
+No IPS writes, program changes, or notes were sent during these captures.
 
-## Evidencia del instrumento
+## Instrument evidence
 
-- 166 consultas transmitidas y 163 respuestas coincidentes.
-- Primera captura: 40 consultas contestadas, con parámetros de la interfaz, Line Select y datos DSP.
-- Exploración posterior: respondieron 123 direcciones, de 0 a 122, bloque 0. No respondieron 200, 201 ni 202 dentro de 0,3 segundos por consulta.
-- Las direcciones exploradas proceden del lector TON original. No son descubrimientos nuevos del protocolo.
-- Line Select (44) devolvió 1. Está documentado por Casio; tras esta captura se incorporó como Ruta de salida en Avanzados.
-- Los parámetros 100, 101 y 106 devolvieron cinco bytes de datos. Su significado y rango no se han confirmado.
-- DSP 1 devolvió ID 1; DSP 2, 3 y 4 devolvieron 7F 7F. Consultar esas ranuras no demuestra cuatro efectos utilizables simultáneamente.
+- 166 requests sent and 163 matching responses received.
+- First capture: 40 requests answered, including interface parameters, Line Select, and DSP data.
+- Subsequent survey: 123 addresses responded, from 0 through 122, block 0. Addresses 200, 201, and 202 did not respond within 0.3 seconds per request.
+- The surveyed addresses came from the original TON reader. They are not new protocol discoveries.
+- Line Select (44) returned 1. Casio documents it; after this capture it was added as Output Route under Advanced.
+- Parameters 100, 101, and 106 returned five data bytes. Their meaning and range have not been confirmed.
+- DSP 1 returned ID 1; DSP 2, 3, and 4 returned 7F 7F. Querying those slots does not demonstrate that four effects can be used simultaneously.
 
-Una respuesta acredita lectura de esa dirección con esta configuración. No prueba que admita escritura, que su función sea audible ni cuáles son sus extremos válidos. La ausencia de respuesta tampoco prueba inexistencia del parámetro.
+A response confirms that the address was read in this configuration. It does not prove that the address supports writing, that its function is audible, or what its valid limits are. A missing response does not prove the parameter does not exist.
 
-## Correcciones verificadas en software
+## Fixes verified in software
 
-1. Ataque/liberación: el decodificador podía devolver -1 o volver a 0 para datos fuera de su tabla. Ahora limita el resultado a los extremos 0 y 127.
-2. MIDI entrante: mensajes vacíos o truncados provocaban IndexError; ecos de solicitudes y otros modelos podían interpretarse como valores. Ahora se comprueban cabecera, acción, tamaño y categoría antes de actualizar controles.
-3. Archivos TON: se leían en orden incorrecto los campos de cabecera y no se verificaba el CRC. Ahora se verifican tamaño y checksum antes de aceptar el archivo.
-4. Empaquetado de datos vacíos: generaba un byte extra. Corregido y contrastado con un codificador independiente.
-5. Mensajes MIDI de tiempo real intercalados: invalidaban una trama SysEx parcial en el lector TON. Ahora se conservan los datos de esa trama.
-6. Delay: concatenar texto perdía ceros, por ejemplo 100 se convertía en 10. Se comprobó ida y vuelta de 1 a 1099 contra el formato existente, sin escribir esos valores en el instrumento.
-7. Índice y longitud de arrays: el constructor TON usaba pares de 8 bits; a partir de 128 generaba bytes incompatibles con el formato de 7 bits. Corregido.
-8. Límites de modelo: Octave Shift usa -2 a +2 y Note-off Velocity tres opciones en CT-X700/800, conservando los valores MIDI centrales correctos. Otros modelos conservan sus opciones anteriores.
+1. Attack/release: the decoder could return -1 or wrap to 0 for data outside its table. It now clamps the result to the endpoints 0 and 127.
+2. Incoming MIDI: empty or truncated messages caused IndexError; echoed requests and messages from other models could be interpreted as values. The header, action, size, and category are now checked before updating controls.
+3. TON files: header fields were read in the wrong order and the CRC was not checked. Size and checksum are now verified before accepting a file.
+4. Empty data packing generated an extra byte. This was fixed and checked against an independent encoder.
+5. Interleaved MIDI real-time messages invalidated a partial SysEx frame in the TON reader. The frame data is now preserved.
+6. Delay: text concatenation lost zeros, for example converting 100 to 10. Round trips from 1 to 1099 were checked against the existing format without writing those values to the instrument.
+7. Array index and length: the TON builder used 8-bit pairs; from 128 onward it generated bytes incompatible with the 7-bit format. This was fixed.
+8. Model limits: Octave Shift uses -2 to +2 and Note-off Velocity has three options on the CT-X700/800, retaining the correct central MIDI values. Other models retain their previous options.
 
-Las dos últimas restricciones de modelo se contrastaron con las tablas de parámetros del [manual MIDI oficial de Casio, páginas 27–28](https://www.casio.com/content/dam/casio/global/support/manuals/electronic-musical-instruments/pdf/008-en/c/CT-X800-midi-imple_EN.pdf). No se ensayaron los límites mediante escrituras al teclado.
+The last two model limits were checked against the parameter tables in the [official Casio MIDI manual, pages 27–28](https://www.casio.com/content/dam/casio/global/support/manuals/electronic-musical-instruments/pdf/008-en/c/CT-X800-midi-imple_EN.pdf). The limits were not tested by writing to the keyboard.
 
-## Pruebas reproducibles
+## Reproducible tests
 
-La etapa de diagnóstico pasó 35 pruebas, incluidas las 19 iniciales de accesibilidad. La ampliación posterior en español y con Experimental se documenta en ACCESSIBILITY.md.
-La suite comprueba 24335 valores de los descriptores, todos los 16384 enteros representables en dos bytes de 7 bits, otros 16384 valores de entrada del decodificador de ataque/liberación, 1099 valores de delay y más de 4000 mensajes incompletos o aleatorios. Estos son casos de software, no un barrido de valores escrito en el hardware.
-También se reproducen las capturas mediante MidiService y Core, con una ventana Qt real y dispositivos sustituidos. Los valores de los controles quedan dentro de sus opciones/rangos y esa reproducción no genera escrituras de parámetros.
+The diagnostic stage passed 35 tests, including the initial 19 accessibility tests. Later Spanish-language and Experimental additions are documented in ACCESSIBILITY.md.
+The suite checks 24338 descriptor values, all 16384 integers representable in two 7-bit bytes, another 16384 attack/release decoder inputs, 1099 delay values, and over 4000 incomplete or random messages. These are software cases, not a sweep of values written to hardware.
+The captures are also replayed through MidiService and Core with a real Qt window and substitute devices. Control values remain within their options/ranges, and this replay does not write parameters.
 
 ```powershell
-.\.runtime\python310\python.exe -m unittest discover -s tests -v
+$env:QT_QPA_PLATFORM = 'offscreen'
+uv run python -m unittest discover -s tests -v
 ```
 
-Las capturas originales están en `captures/ctx800-readonly-20261019.json` y `captures/ctx800-survey-20261019.json`. Contienen paquetes transmitidos, recibidos y resultados por consulta. Este informe se regenera con `tools/analyze_ctx800_capture.py` sin conectar el teclado.
+The original captures are in `captures/ctx800-readonly-20261019.json` and `captures/ctx800-survey-20261019.json`. They contain transmitted and received packets and per-request results. This report can be regenerated with `tools/analyze_ctx800_capture.py` without connecting the keyboard.
 
-## Pendientes para investigar funciones y rangos
+## Further investigation of functions and ranges
 
-- Asociar direcciones sin control visible con cambios manuales de un único ajuste del teclado y comparar capturas antes/después.
-- Confirmar el significado de Line Select en el sonido actual antes de exponerlo como un control nuevo.
-- Contrastar la tabla especial de ataque/liberación con ajustes manuales conocidos: la ida/vuelta de su código no demuestra que la escala coincida con la del CT-X800.
-- Probar cambios de un parámetro documentado y restaurar su valor inicial; guardar ambas lecturas y la observación auditiva.
-- Comprobar NVDA con la aplicación real. Los tests de propiedades Qt no sustituyen escuchar el lector de pantalla.
+- Associate addresses without a visible control with manual changes to a single keyboard setting and compare before/after captures.
+- Confirm the meaning of Line Select for the current sound before exposing it as a new control.
+- Compare the special attack/release table with known manual settings: code round trips do not show that the scale matches the CT-X800.
+- Test changes to a documented parameter and restore its original value; save both readings and the listening observation.
+- Check NVDA with the actual application. Qt property tests do not replace listening to the screen reader.
 
-## Inventario bruto de la exploración
+## Raw survey inventory
 
-Los nombres solo identifican controles ya existentes. No se atribuyen funciones a los valores restantes.
+Names identify existing controls only. No functions are assigned to the remaining values.
 
-| ID decimal | Control existente, si coincide en bloque 0 | Bytes | Datos hexadecimales |
+| Decimal ID | Existing control, if matched in block 0 | Bytes | Hexadecimal data |
 | --- | --- | --- | --- |
 | 0 | Tone name | 16 | 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 |
 | 1 | Sound A Timbre Type | 1 | 04 |
 | 2 | Sound A Wavetable | 2 | 00 00 |
-| 3 | Sin control identificado | 1 | 7F |
+| 3 | No control identified | 1 | 7F |
 | 4 | Velocity to Cutoff | 1 | 7F |
 | 5 | Velocity Sense | 1 | 7F |
-| 6 | Sin control identificado | 2 | 00 01 |
-| 7 | Sin control identificado | 2 | 00 04 |
-| 8 | Sin control identificado | 2 | 18 01 |
-| 9 | Sin control identificado | 2 | 66 00 |
-| 10 | Sin control identificado | 2 | 1A 01 |
-| 11 | Sin control identificado | 2 | 00 04 |
-| 12 | Sin control identificado | 2 | 00 01 |
-| 13 | Sin control identificado | 2 | 00 04 |
+| 6 | No control identified | 2 | 00 01 |
+| 7 | No control identified | 2 | 00 04 |
+| 8 | No control identified | 2 | 18 01 |
+| 9 | No control identified | 2 | 66 00 |
+| 10 | No control identified | 2 | 1A 01 |
+| 11 | No control identified | 2 | 00 04 |
+| 12 | No control identified | 2 | 00 01 |
+| 13 | No control identified | 2 | 00 04 |
 | 14 | Cutoff Frequency | 2 | 00 01 |
 | 15 | Resonance | 2 | 00 01 |
-| 16 | Sin control identificado | 1 | 7F |
-| 17 | Sin control identificado | 2 | 00 01 |
-| 18 | Sin control identificado | 2 | 00 04 |
-| 19 | Sin control identificado | 2 | 68 00 |
-| 20 | Sin control identificado | 2 | 00 04 |
+| 16 | No control identified | 1 | 7F |
+| 17 | No control identified | 2 | 00 01 |
+| 18 | No control identified | 2 | 00 04 |
+| 19 | No control identified | 2 | 68 00 |
+| 20 | No control identified | 2 | 00 04 |
 | 21 | Sound B Timbre Type | 1 | 04 |
 | 22 | Sound B Wavetable | 2 | 00 00 |
-| 23 | Sin control identificado | 1 | 7F |
-| 24 | Sin control identificado | 1 | 7F |
-| 25 | Sin control identificado | 1 | 7F |
-| 26 | Sin control identificado | 2 | 00 01 |
-| 27 | Sin control identificado | 2 | 00 04 |
-| 28 | Sin control identificado | 2 | 00 01 |
-| 29 | Sin control identificado | 2 | 00 01 |
-| 30 | Sin control identificado | 2 | 00 01 |
-| 31 | Sin control identificado | 2 | 00 04 |
-| 32 | Sin control identificado | 2 | 00 01 |
-| 33 | Sin control identificado | 2 | 00 04 |
-| 34 | Sin control identificado | 2 | 00 01 |
-| 35 | Sin control identificado | 2 | 00 01 |
-| 36 | Sin control identificado | 1 | 7F |
-| 37 | Sin control identificado | 2 | 00 01 |
-| 38 | Sin control identificado | 2 | 00 04 |
-| 39 | Sin control identificado | 2 | 00 01 |
-| 40 | Sin control identificado | 2 | 00 04 |
+| 23 | No control identified | 1 | 7F |
+| 24 | No control identified | 1 | 7F |
+| 25 | No control identified | 1 | 7F |
+| 26 | No control identified | 2 | 00 01 |
+| 27 | No control identified | 2 | 00 04 |
+| 28 | No control identified | 2 | 00 01 |
+| 29 | No control identified | 2 | 00 01 |
+| 30 | No control identified | 2 | 00 01 |
+| 31 | No control identified | 2 | 00 04 |
+| 32 | No control identified | 2 | 00 01 |
+| 33 | No control identified | 2 | 00 04 |
+| 34 | No control identified | 2 | 00 01 |
+| 35 | No control identified | 2 | 00 01 |
+| 36 | No control identified | 1 | 7F |
+| 37 | No control identified | 2 | 00 01 |
+| 38 | No control identified | 2 | 00 04 |
+| 39 | No control identified | 2 | 00 01 |
+| 40 | No control identified | 2 | 00 04 |
 | 41 | Sound B for Note-off | 1 | 00 |
 | 42 | Note-off velocity | 1 | 00 |
 | 43 | Octave Shift | 1 | 04 |
 | 44 | Output Route | 1 | 01 |
 | 45 | Volume | 1 | 5A |
-| 46 | Sin control identificado | 1 | 7F |
-| 47 | Sin control identificado | 1 | 02 |
-| 48 | Sin control identificado | 1 | 02 |
-| 49 | Sin control identificado | 1 | 69 |
-| 50 | Sin control identificado | 1 | 24 |
-| 51 | Sin control identificado | 1 | 02 |
-| 52 | Sin control identificado | 1 | 7F |
-| 53 | Sin control identificado | 1 | 02 |
-| 54 | Sin control identificado | 1 | 7F |
-| 55 | Sin control identificado | 1 | 01 |
+| 46 | No control identified | 1 | 7F |
+| 47 | No control identified | 1 | 02 |
+| 48 | No control identified | 1 | 02 |
+| 49 | No control identified | 1 | 69 |
+| 50 | No control identified | 1 | 24 |
+| 51 | No control identified | 1 | 02 |
+| 52 | No control identified | 1 | 7F |
+| 53 | No control identified | 1 | 02 |
+| 54 | No control identified | 1 | 7F |
+| 55 | No control identified | 1 | 01 |
 | 56 | Chorus Send | 1 | 00 |
 | 57 | Reverb Send | 1 | 1E |
 | 58 | Delay Send | 1 | 00 |
 | 59 | Vibrato Type | 1 | 0F |
 | 60 | Vibrato Rate | 1 | 40 |
 | 61 | Vibrato Delay | 1 | 40 |
-| 62 | Sin control identificado | 1 | 40 |
+| 62 | No control identified | 1 | 40 |
 | 63 | Vibrato Depth | 1 | 40 |
-| 64 | Sin control identificado | 1 | 48 |
-| 65 | Sin control identificado | 1 | 48 |
-| 66 | Sin control identificado | 1 | 0F |
-| 67 | Sin control identificado | 1 | 40 |
-| 68 | Sin control identificado | 1 | 40 |
-| 69 | Sin control identificado | 1 | 40 |
-| 70 | Sin control identificado | 1 | 40 |
-| 71 | Sin control identificado | 1 | 40 |
-| 72 | Sin control identificado | 1 | 40 |
-| 73 | Sin control identificado | 1 | 40 |
-| 74 | Sin control identificado | 1 | 40 |
-| 75 | Sin control identificado | 1 | 40 |
-| 76 | Sin control identificado | 1 | 40 |
-| 77 | Sin control identificado | 1 | 40 |
-| 78 | Sin control identificado | 1 | 00 |
-| 79 | Sin control identificado | 1 | 00 |
+| 64 | No control identified | 1 | 48 |
+| 65 | No control identified | 1 | 48 |
+| 66 | No control identified | 1 | 0F |
+| 67 | No control identified | 1 | 40 |
+| 68 | No control identified | 1 | 40 |
+| 69 | No control identified | 1 | 40 |
+| 70 | No control identified | 1 | 40 |
+| 71 | No control identified | 1 | 40 |
+| 72 | No control identified | 1 | 40 |
+| 73 | No control identified | 1 | 40 |
+| 74 | No control identified | 1 | 40 |
+| 75 | No control identified | 1 | 40 |
+| 76 | No control identified | 1 | 40 |
+| 77 | No control identified | 1 | 40 |
+| 78 | No control identified | 1 | 00 |
+| 79 | No control identified | 1 | 00 |
 | 80 | Stretch Tuning | 1 | 01 |
-| 81 | Sin control identificado | 1 | 00 |
-| 82 | Sin control identificado | 1 | 01 |
-| 83 | Sin control identificado | 1 | 01 |
-| 84 | Sin control identificado | 16 | 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 |
+| 81 | No control identified | 1 | 00 |
+| 82 | No control identified | 1 | 01 |
+| 83 | No control identified | 1 | 01 |
+| 84 | No control identified | 16 | 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 |
 | 85 | DSP module | 2 | 01 00 |
 | 86 | DSP bypass | 1 | 00 |
 | 87 | DSP data | 14 | 02 3E 10 40 13 43 7F 7F 00 00 00 00 00 00 |
-| 88 | Sin control identificado | 1 | 01 |
-| 89 | Sin control identificado | 1 | 01 |
-| 90 | Sin control identificado | 1 | 00 |
-| 91 | Sin control identificado | 1 | 00 |
-| 92 | Sin control identificado | 1 | 03 |
-| 93 | Sin control identificado | 1 | 64 |
-| 94 | Sin control identificado | 1 | 02 |
-| 95 | Sin control identificado | 1 | 01 |
-| 96 | Sin control identificado | 1 | 00 |
-| 97 | Sin control identificado | 1 | 64 |
-| 98 | Sin control identificado | 1 | 7F |
-| 99 | Sin control identificado | 1 | 01 |
-| 100 | Sin control identificado | 5 | 00 00 00 00 00 |
-| 101 | Sin control identificado | 5 | 00 00 00 00 00 |
-| 102 | Sin control identificado | 2 | 00 00 |
-| 103 | Sin control identificado | 1 | 01 |
-| 104 | Sin control identificado | 1 | 00 |
-| 105 | Sin control identificado | 1 | 00 |
-| 106 | Sin control identificado | 5 | 00 00 00 00 00 |
+| 88 | No control identified | 1 | 01 |
+| 89 | No control identified | 1 | 01 |
+| 90 | No control identified | 1 | 00 |
+| 91 | No control identified | 1 | 00 |
+| 92 | No control identified | 1 | 03 |
+| 93 | No control identified | 1 | 64 |
+| 94 | No control identified | 1 | 02 |
+| 95 | No control identified | 1 | 01 |
+| 96 | No control identified | 1 | 00 |
+| 97 | No control identified | 1 | 64 |
+| 98 | No control identified | 1 | 7F |
+| 99 | No control identified | 1 | 01 |
+| 100 | No control identified | 5 | 00 00 00 00 00 |
+| 101 | No control identified | 5 | 00 00 00 00 00 |
+| 102 | No control identified | 2 | 00 00 |
+| 103 | No control identified | 1 | 01 |
+| 104 | No control identified | 1 | 00 |
+| 105 | No control identified | 1 | 00 |
+| 106 | No control identified | 5 | 00 00 00 00 00 |
 | 107 | Portamento Time | 1 | 00 |
-| 108 | Sin control identificado | 1 | 04 |
-| 109 | Sin control identificado | 2 | 00 00 |
-| 110 | Sin control identificado | 1 | 00 |
-| 111 | Sin control identificado | 1 | 00 |
-| 112 | Sin control identificado | 1 | 00 |
-| 113 | Sin control identificado | 1 | 01 |
+| 108 | No control identified | 1 | 04 |
+| 109 | No control identified | 2 | 00 00 |
+| 110 | No control identified | 1 | 00 |
+| 111 | No control identified | 1 | 00 |
+| 112 | No control identified | 1 | 00 |
+| 113 | No control identified | 1 | 01 |
 | 114 | Monophonic Mode | 1 | 00 |
 | 115 | Sound B for Double-stop | 1 | 00 |
 | 116 | Portamento | 1 | 00 |
-| 117 | Sin control identificado | 1 | 06 |
-| 118 | Sin control identificado | 1 | 00 |
-| 119 | Sin control identificado | 1 | 0E |
-| 120 | Sin control identificado | 1 | 00 |
-| 121 | Sin control identificado | 1 | 01 |
-| 122 | Sin control identificado | 1 | 00 |
-| 200 | Sin control identificado | — | Sin respuesta en el plazo |
-| 201 | Sin control identificado | — | Sin respuesta en el plazo |
-| 202 | Sin control identificado | — | Sin respuesta en el plazo |
+| 117 | No control identified | 1 | 06 |
+| 118 | No control identified | 1 | 00 |
+| 119 | No control identified | 1 | 0E |
+| 120 | No control identified | 1 | 00 |
+| 121 | No control identified | 1 | 01 |
+| 122 | No control identified | 1 | 00 |
+| 200 | No control identified | — | No response within timeout |
+| 201 | No control identified | — | No response within timeout |
+| 202 | No control identified | — | No response within timeout |
