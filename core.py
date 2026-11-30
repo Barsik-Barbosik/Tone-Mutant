@@ -1,7 +1,6 @@
 import configparser
 import copy
 import random
-import string
 import time
 from typing import Union
 
@@ -23,6 +22,22 @@ from utils.file_operations import FileOperations
 from utils.utils import decode_param_value, int_to_hex, lsb_msb_to_int, get_all_instruments
 from utils.worker import Worker
 from ui.i18n import tr
+
+RANDOM_TONE_NAMES = (
+    "Iris", "Daisy", "Lily", "Violet", "Hazel", "Rose", "Flora", "Robin",
+    "Poppy", "Aster", "Dahlia", "Peony", "Jade", "Sage", "Willow", "Azalea",
+    "Maya", "Leo", "Nora", "Amelia", "Luna", "Felix", "Alice", "Oscar",
+    "Clara", "Noah", "Elena", "Milo", "Ada", "Theo", "Aurora", "Ivy",
+    "Amira", "Anna", "Aria", "Ava", "Bea", "Bella", "Ben", "Blair",
+    "Celia", "Chloe", "Cleo", "Cora", "Dara", "David", "Diana", "Eden",
+    "Elias", "Ella", "Emil", "Emma", "Esme", "Eva", "Evan", "Fiona",
+    "Grace", "Hana", "Helen", "Hugo", "Isaac", "Isabel", "Jack", "June",
+    "Kai", "Lara", "Leila", "Leon", "Lena", "Liam", "Lola", "Lucy",
+    "Magnus", "Maria", "Mara", "Max", "Mira", "Nadia", "Nina", "Oliver",
+    "Olive", "Owen", "Pearl", "Rhea", "Rosa", "Ruby", "Sam", "Sofia",
+    "Stella", "Sylvia", "Tara", "Tessa", "Vera", "Viola", "Wendy", "Zara",
+)
+RANDOM_TONE_SUFFIX_COUNT = 100
 
 
 # Class for managing tone state and handling all communication between GUI and Midi Service
@@ -876,17 +891,7 @@ class Core(QObject):
 
     @staticmethod
     def generate_random_word():
-        letters = string.ascii_letters
-        digits = string.digits
-        symbols = "-_"
-
-        first_char = random.choice(string.ascii_uppercase)
-        second_char = random.choice(string.ascii_lowercase + symbols)
-        third_char = random.choice(letters + symbols)
-        middle_chars = ''.join(random.choices(letters + digits + symbols, k=4))
-        last_char = random.choice(letters + digits + "!")
-
-        return first_char + second_char + third_char + middle_chars + last_char
+        return f"{random.choice(RANDOM_TONE_NAMES)}{random.randrange(RANDOM_TONE_SUFFIX_COUNT):02d}"
 
     def tone_manager_save_ton_file(self, file_name, tone_number):
         self.status_msg_signal.emit("Saving... Please wait!", 10000)
