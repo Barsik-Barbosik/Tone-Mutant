@@ -49,7 +49,7 @@ class DragAndDropTable(QTableWidget):
     def _setup_table(self):
         """Setup the table configuration."""
         self.setColumnCount(1)  # One column for the user tone
-        self.setHorizontalHeaderLabels(["Tono de usuario"])
+        self.setHorizontalHeaderLabels([tr("User Tone")])
         self.setEditTriggers(QAbstractItemView.NoEditTriggers)  # Prevent editing
         self.setSelectionBehavior(QAbstractItemView.SelectRows)  # Select entire rows
         self.setDragEnabled(True)

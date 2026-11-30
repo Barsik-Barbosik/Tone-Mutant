@@ -68,7 +68,7 @@ class Core(QObject):
             return
         self._syncing = True
         try:
-            self.log("[INFO] Sincronizando el tono…")
+            self.log("[INFO] " + tr("Synchronizing tone…"))
             self.main_window.loading_animation.start()
             self.midi_service.check_and_reopen_midi_ports()
             self.request_tone_name()
@@ -102,7 +102,7 @@ class Core(QObject):
             self.midi_service._process_message(event, None)
         except Exception as error:
             import logging
-            logging.getLogger("tone_mutant").exception("Error al procesar un mensaje MIDI")
+            logging.getLogger("tone_mutant").exception("Error processing MIDI message")
             self.show_error_msg(str(error))
 
     @Slot(int)
@@ -475,12 +475,12 @@ class Core(QObject):
             json_parent_program_str = "???" if json_parent_program is None else str(json_parent_program)
 
             from html import escape
-            modal_window_message = ("<p>No se encontró el tono base indicado por el archivo: <b>{} {}</b> "
-                                    "(modelo: {}; banco: {}; programa: {}).</p>"
-                                    "<p>Puede aplicar los parámetros al tono que tiene seleccionado ahora.</p>").format(
+            modal_window_message = tr("<p>The parent tone specified by the file was not found: <b>{} {}</b> "
+                                      "(model: {}; bank: {}; program: {}).</p>"
+                                      "<p>You can apply the parameters to the currently selected tone.</p>").format(
                 escape(json_parent_id_str), escape(json_parent_name_str), escape(json_synthesizer_model_str),
                 escape(json_parent_bank_str), escape(json_parent_program_str))
-            button_text = "Aplicar parámetros al tono actual"
+            button_text = tr("Apply parameters to the current tone")
             if current_parent_tone is not None:
                 button_text += " ({} {})".format(current_parent_tone.id, current_parent_tone.name)
             self.show_status_msg("Select a parent tone to proceed", 0)

@@ -176,7 +176,7 @@ class GuiHelper:
         knob_spinbox = QSpinBox()
         knob_spinbox.setAccessibleName(tr(parameter.name))
         knob_spinbox.setAccessibleDescription(
-            "{} Rango de {} a {}. Escriba un valor o use las flechas arriba y abajo.".format(
+            tr("{} Range {} to {}. Type a value or use Up and Down.").format(
                 parameter_help(parameter), parameter.choices[0], parameter.choices[1]))
         # Commit typed numbers on Enter or focus loss, avoiding partial MIDI values.
         knob_spinbox.setKeyboardTracking(False)

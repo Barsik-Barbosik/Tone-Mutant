@@ -138,6 +138,14 @@ STRINGS.update({'Open experimental research': 'Abrir investigación experimental
 
 _language = "en"
 STRINGS.update({
+    "Synchronizing tone…": "Sincronizando el tono…",
+    "<p>The parent tone specified by the file was not found: <b>{} {}</b> (model: {}; bank: {}; program: {}).</p>"
+    "<p>You can apply the parameters to the currently selected tone.</p>":
+        "<p>No se encontró el tono base indicado por el archivo: <b>{} {}</b> (modelo: {}; banco: {}; programa: {}).</p>"
+        "<p>Puede aplicar los parámetros al tono que tiene seleccionado ahora.</p>",
+    "Apply parameters to the current tone": "Aplicar parámetros al tono actual",
+})
+STRINGS.update({
     "&Language": "&Idioma",
     "Unable to save language": "No se pudo guardar el idioma",
     "Restart the application to apply the language change.": "Reinicie la aplicación para aplicar el cambio de idioma.",

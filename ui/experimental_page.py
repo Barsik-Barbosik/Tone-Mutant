@@ -61,7 +61,7 @@ class ExperimentalPage(QWidget):
             reply = entry.get("reply")
             values = reply["data"] if reply else None
             self.observations[(parameter, 0)] = {"parameter": parameter, "block": 0, "data": values,
-                                                "origin": "captura inicial del 19/10/2026" if entry else "sin consultar"}
+                                                "origin": "initial capture 2026-10-19" if entry else "not queried"}
             cells = [str(parameter), "0", self._hex(values),
                      tr('Initial capture') if reply else tr('No response in capture') if entry else tr('Not queried'),
                      known.get(parameter, tr('Function or scale not yet identified'))]

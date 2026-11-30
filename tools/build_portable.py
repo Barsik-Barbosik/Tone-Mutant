@@ -65,7 +65,7 @@ def build():
         subprocess.run([str(distribution / "ToneMutant-ES.exe"), "--self-test", str(report)],
                        cwd=directory, timeout=30, check=True)
         if not json.loads(report.read_text(encoding="utf-8")).get("ok"):
-            raise RuntimeError("Falló la comprobación de arranque del ejecutable")
+            raise RuntimeError("Executable startup self-test failed")
     archive = root / "dist" / "ToneMutant-ES-Windows-x64.zip"
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as package:
         for file in sorted(distribution.rglob("*")):

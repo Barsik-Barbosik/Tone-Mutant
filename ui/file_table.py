@@ -12,7 +12,7 @@ class FileTable(QTableWidget):
         self.external_drag_drop_finished_callback = external_drag_drop_finished_callback
 
         self.setColumnCount(1)
-        self.setHorizontalHeaderLabels(["Nombre de archivo"])
+        self.setHorizontalHeaderLabels([tr("File Name")])
         self.verticalHeader().setDefaultSectionSize(22)
         self.verticalHeader().setMinimumWidth(50)
         self.horizontalHeader().setStretchLastSection(True)
