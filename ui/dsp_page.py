@@ -32,7 +32,7 @@ class DspPage(QWidget):
         self.qgrid_layout.setColumnStretch(3, 2)
 
         self.list_widget = QListWidget(self)
-        self.list_widget.setAccessibleName(tr("DSP {} effect".format(block0 + 1)))
+        self.list_widget.setAccessibleName(tr("DSP {} effect").format(block0 + 1))
         self.list_widget.setFixedWidth(180)
         self.list_widget.insertItem(0, tr(constants.EMPTY_DSP_NAME))
         for idx, dsp_module in enumerate(constants.ALL_DSP_MODULES):

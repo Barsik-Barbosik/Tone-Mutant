@@ -192,7 +192,7 @@
     </message>
     <message>
       <source>Amp Cabinet</source>
-      <translation>کابینت آمپر</translation>
+      <translation>کابینت آمپلی‌فایر</translation>
     </message>
     <message>
       <source>Brake</source>
@@ -224,27 +224,27 @@
     </message>
     <message>
       <source>EQ1 Frequency</source>
-      <translation>فرکانس EQ1</translation>
+      <translation>فرکانس اکولایزر ۱</translation>
     </message>
     <message>
       <source>EQ2 Frequency</source>
-      <translation>فرکانس EQ2</translation>
+      <translation>فرکانس اکولایزر ۲</translation>
     </message>
     <message>
       <source>EQ3 Frequency</source>
-      <translation>فرکانس EQ3</translation>
+      <translation>فرکانس اکولایزر ۳</translation>
     </message>
     <message>
       <source>EQ1 Gain</source>
-      <translation>EQ1 Gain</translation>
+      <translation>بهره اکولایزر ۱</translation>
     </message>
     <message>
       <source>EQ2 Gain</source>
-      <translation>EQ2 Gain</translation>
+      <translation>بهره اکولایزر ۲</translation>
     </message>
     <message>
       <source>EQ3 Gain</source>
-      <translation>EQ3 Gain</translation>
+      <translation>بهره اکولایزر ۳</translation>
     </message>
     <message>
       <source>Send the tone directly to the output or through the DSP effect.</source>
@@ -576,7 +576,7 @@
     </message>
     <message>
       <source>DSP {} effect</source>
-      <translation>افکت DSP {}</translation>
+      <translation>افکت پردازشگر شمارهٔ {}</translation>
     </message>
     <message>
       <source>Parameters for </source>
@@ -1128,31 +1128,31 @@
     </message>
     <message>
       <source>Mono 1-Band EQ</source>
-      <translation>Mono 1-Band EQ</translation>
+      <translation>اکولایزر تک‌باند مونو</translation>
     </message>
     <message>
       <source>Mono 2-Band EQ</source>
-      <translation>EQ مونو 2 باند</translation>
+      <translation>اکولایزر دوباند مونو</translation>
     </message>
     <message>
       <source>Mono 3-Band EQ</source>
-      <translation>Mono 3-Band EQ</translation>
+      <translation>اکولایزر سه‌باند مونو</translation>
     </message>
     <message>
       <source>Stereo 1-Band EQ</source>
-      <translation>استریو 1-باند EQ</translation>
+      <translation>اکولایزر تک‌باند استریو</translation>
     </message>
     <message>
       <source>Stereo 2-Band EQ</source>
-      <translation>EQ استریو 2 باند</translation>
+      <translation>اکولایزر دوباند استریو</translation>
     </message>
     <message>
       <source>Stereo 3-Band EQ</source>
-      <translation>استریو 3 باند EQ</translation>
+      <translation>اکولایزر سه‌باند استریو</translation>
     </message>
     <message>
       <source>Tone Control</source>
-      <translation>کنترل تن</translation>
+      <translation>کنترل تُن</translation>
     </message>
     <message>
       <source>Compressor</source>
@@ -1160,15 +1160,15 @@
     </message>
     <message>
       <source>Limiter</source>
-      <translation>محدود کننده</translation>
+      <translation>لیمیتِر</translation>
     </message>
     <message>
       <source>Enhancer</source>
-      <translation>تقویت کننده</translation>
+      <translation>تقویت‌کننده</translation>
     </message>
     <message>
       <source>Reflection</source>
-      <translation>انعکاس</translation>
+      <translation>بازتاب</translation>
     </message>
     <message>
       <source>Tremolo</source>
@@ -1180,39 +1180,39 @@
     </message>
     <message>
       <source>Distortion</source>
-      <translation>تحریف</translation>
+      <translation>دیستورشن</translation>
     </message>
     <message>
       <source>Pitch Shifter</source>
-      <translation>Pitch Shifter</translation>
+      <translation>تغییر زیر و بمی</translation>
     </message>
     <message>
       <source>Ring Modulator</source>
-      <translation>مدولاتور حلقه</translation>
+      <translation>مدولاتور حلقه‌ای</translation>
     </message>
     <message>
       <source>Rotary</source>
-      <translation>روتاری</translation>
+      <translation>بلندگوی چرخان</translation>
     </message>
     <message>
       <source>Drive Rotary</source>
-      <translation>درایو روتاری</translation>
+      <translation>بلندگوی چرخان با درایو</translation>
     </message>
     <message>
       <source>Delay</source>
-      <translation>تاخیر</translation>
+      <translation>دیلی</translation>
     </message>
     <message>
       <source>LFO Wah</source>
-      <translation>LFO Wah</translation>
+      <translation>واه با نوسان‌ساز آهسته</translation>
     </message>
     <message>
       <source>Auto Wah</source>
-      <translation>اتو واه</translation>
+      <translation>واه خودکار</translation>
     </message>
     <message>
       <source>Modeling Wah</source>
-      <translation>مدلینگ وا</translation>
+      <translation>مدل‌سازی واه</translation>
     </message>
     <message>
       <source>Distortion-Wah</source>
@@ -1224,7 +1224,7 @@
     </message>
     <message>
       <source>Multi Chorus (hidden)</source>
-      <translation>چند کر (پنهان)</translation>
+      <translation>کُر چندگانه (پنهان)</translation>
     </message>
     <message>
       <source>Piano Body (hidden)</source>
@@ -1232,11 +1232,11 @@
     </message>
     <message>
       <source>Hollow Body (hidden)</source>
-      <translation>بدن توخالی (پنهان)</translation>
+      <translation>بدنه توخالی (پنهان)</translation>
     </message>
     <message>
       <source>Piano Effect</source>
-      <translation>جلوه پیانو</translation>
+      <translation>افکت پیانو</translation>
     </message>
     <message>
       <source>EQ Frequency</source>
@@ -1340,15 +1340,15 @@
     </message>
     <message>
       <source>LFO Rate</source>
-      <translation>نرخ LFO</translation>
+      <translation>سرعت نوسان‌ساز آهسته</translation>
     </message>
     <message>
       <source>LFO Depth</source>
-      <translation>عمق LFO</translation>
+      <translation>عمق نوسان‌ساز آهسته</translation>
     </message>
     <message>
       <source>LFO Waveform</source>
-      <translation>شکل موج LFO</translation>
+      <translation>شکل موج نوسان‌ساز آهسته</translation>
     </message>
     <message>
       <source>Polarity</source>
@@ -1404,7 +1404,7 @@
     </message>
     <message>
       <source>Drive</source>
-      <translation>رانندگی کنید</translation>
+      <translation>درایو</translation>
     </message>
     <message>
       <source>Routing</source>
@@ -1981,6 +1981,18 @@
     <message>
       <source>Audio processing: {}. Adjust its parameters with the controls.</source>
       <translation>پردازش صدا: {}. پارامترهای آن را با کنترل ها تنظیم کنید.</translation>
+    </message>
+    <message>
+      <source>Flanger</source>
+      <translation>فلنجر</translation>
+    </message>
+    <message>
+      <source>Chorus</source>
+      <translation>کُر</translation>
+    </message>
+    <message>
+      <source>Phaser</source>
+      <translation>فیزر</translation>
     </message>
   </context>
   <context>

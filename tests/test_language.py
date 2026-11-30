@@ -55,6 +55,9 @@ class LanguageTests(unittest.TestCase):
             os.environ["TONE_MUTANT_LANGUAGE"] = "fa"
             self.assertEqual(tr("Settings"), "تنظیمات")
             self.assertEqual(tr("Random Name"), "نام تصادفی")
+            from constants.constants import ALL_DSP_MODULES
+            for module in ALL_DSP_MODULES:
+                self.assertNotRegex(tr(module.name), r"[A-Za-z]", module.name)
             self.assertTrue(install_qt_language(app))
             self.assertEqual(app.layoutDirection(), Qt.RightToLeft)
             self.assertEqual(next(label for label, code in available_languages() if code == "fa"), "فارسی")
