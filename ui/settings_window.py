@@ -1,21 +1,24 @@
+from ui.i18n import available_languages, tr
 import configparser
 
-import rtmidi
-from PySide2 import QtCore
-from PySide2.QtGui import QIcon
-from PySide2.QtWidgets import QWidget, QLabel, QComboBox, QGridLayout, QHBoxLayout, QPushButton, QSizePolicy, \
+import rtmidi2
+from PySide6 import QtCore
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import QWidget, QLabel, QComboBox, QGridLayout, QHBoxLayout, QPushButton, QSizePolicy, \
     QSpacerItem, QMessageBox
 
 from constants import constants
 from constants.constants import DEFAULT_MIDI_IN_PORT, DEFAULT_MIDI_OUT_PORT, DEFAULT_SYNTH_MODEL, CTX_3000_5000, \
     CTX_700_800, CTX_8000IN_9000IN
 from utils.utils import resource_path
+from ui.accessibility import enable_escape_to_close
 
 
 class SettingsWindow(QWidget):
     def __init__(self, parent):
         super().__init__()
-        self.setWindowTitle("Settings")
+        enable_escape_to_close(self)
+        self.setWindowTitle(tr("Settings"))
         self.setWindowIcon(QIcon(resource_path("resources/settings.png")))
 
         self.core = parent.core
@@ -25,10 +28,13 @@ class SettingsWindow(QWidget):
         self.input_name = self.cfg.get('Midi', 'InPort', fallback=DEFAULT_MIDI_IN_PORT)
         self.output_name = self.cfg.get('Midi', 'OutPort', fallback=DEFAULT_MIDI_OUT_PORT)
         self.is_expert_mode_enabled = self.cfg.get('Expert', 'is_expert_mode_enabled', fallback="false")
+        configured_language = self.cfg.get('Interface', 'Language', fallback='en')
+        self.language = next((code for _, code in available_languages()
+                              if code.casefold() == configured_language.casefold()), 'en')
 
         self.synth_models = [CTX_3000_5000, CTX_8000IN_9000IN, CTX_700_800]
-        self.input_ports = rtmidi.MidiIn().get_ports()
-        self.output_ports = rtmidi.MidiOut().get_ports()
+        self.input_ports = rtmidi2.MidiIn().ports
+        self.output_ports = rtmidi2.MidiOut().ports
         self.expert_mode_values = ["OFF", "ON"]
         self.expert_mode_mapping = {"OFF": "false", "ON": "true"}
         self.inverse_expert_mode_mapping = {v: k for k, v in self.expert_mode_mapping.items()}
@@ -41,7 +47,7 @@ class SettingsWindow(QWidget):
     def _load_config():
         """Load the application configuration."""
         cfg = configparser.ConfigParser()
-        cfg.read(constants.CONFIG_FILENAME)
+        cfg.read(constants.CONFIG_FILENAME, encoding='utf-8')
         return cfg
 
     def _initialize_ui(self):
@@ -49,7 +55,7 @@ class SettingsWindow(QWidget):
 
         # Add title label
         title_label = QLabel()
-        title_label.setText("<h2>Settings</h2>")
+        title_label.setText(tr("<h2>Settings</h2>"))
         title_label.setAlignment(QtCore.Qt.AlignCenter)
         self.layout.addWidget(title_label, 0, 0, 1, 2)
 
@@ -61,19 +67,24 @@ class SettingsWindow(QWidget):
         self._add_spacer(5)
         self._add_combo_box("Expert Mode:", self.expert_mode_values,
                             self.inverse_expert_mode_mapping.get(self.is_expert_mode_enabled, "OFF"), 6)
-        self._add_spacer(7)
-        self._add_action_buttons(8)
+        self._add_combo_box("Language:", available_languages(), self.language, 7)
+        self._add_spacer(8)
+        self._add_action_buttons(9)
 
     def _add_combo_box(self, label_text, items, selection, row):
         """Helper method to add a labeled combo box."""
-        label = QLabel(label_text)
+        label = QLabel(tr(label_text))
         label.setObjectName("midi-settings-label")
         self.layout.addWidget(label, row, 0)
 
         combo_box = QComboBox(self)
+        combo_box.setAccessibleName(tr(label_text.rstrip(":")))
+        label.setBuddy(combo_box)
         combo_box.setObjectName("midi-settings-combo")
-        combo_box.addItems(items)
-        combo_box.setCurrentText(selection)
+        for item in items:
+            label, value = item if isinstance(item, tuple) else (tr(item), item)
+            combo_box.addItem(label, value)
+        combo_box.setCurrentIndex(combo_box.findData(selection))
         self.layout.addWidget(combo_box, row, 1)
 
         attribute_name = self._format_attribute_name(label_text)
@@ -88,12 +99,12 @@ class SettingsWindow(QWidget):
         """Helper method to add OK and Cancel buttons."""
         button_layout = QHBoxLayout()
 
-        ok_button = QPushButton(" OK", self)
+        ok_button = QPushButton(tr(" OK"), self)
         ok_button.setIcon(QIcon(resource_path("resources/apply.png")))
         ok_button.clicked.connect(self._apply_settings)
         button_layout.addWidget(ok_button)
 
-        cancel_button = QPushButton(" CANCEL", self)
+        cancel_button = QPushButton(tr(" CANCEL"), self)
         cancel_button.setIcon(QIcon(resource_path("resources/cancel.png")))
         cancel_button.clicked.connect(self._close_window)
         button_layout.addWidget(cancel_button)
@@ -102,17 +113,21 @@ class SettingsWindow(QWidget):
 
     def _apply_settings(self):
         """Apply the settings and update the configuration file."""
-        is_synth_model_changed = self.synthesizer_model != self.synthesizer_model_combo.currentText()
+        # Preserve preferences changed while this window was open.
+        self.cfg.read(constants.CONFIG_FILENAME, encoding="utf-8")
+        is_synth_model_changed = self.synthesizer_model != self.synthesizer_model_combo.currentData()
         is_expert_mode_changed = (
-                self.is_expert_mode_enabled != self.expert_mode_mapping[self.expert_mode_combo.currentText()])
+                self.is_expert_mode_enabled != self.expert_mode_mapping[self.expert_mode_combo.currentData()])
+        is_language_changed = self.language != self.language_combo.currentData()
 
-        self._update_config('Synthesizer', 'Model', self.synthesizer_model_combo.currentText())
-        self._update_config('Midi', 'InPort', self.midi_input_port_combo.currentText())
-        self._update_config('Midi', 'OutPort', self.midi_output_port_combo.currentText())
+        self._update_config('Synthesizer', 'Model', self.synthesizer_model_combo.currentData())
+        self._update_config('Midi', 'InPort', self.midi_input_port_combo.currentData() or "")
+        self._update_config('Midi', 'OutPort', self.midi_output_port_combo.currentData() or "")
         self._update_config('Expert', 'is_expert_mode_enabled',
-                            self.expert_mode_mapping[self.expert_mode_combo.currentText()])
+                            self.expert_mode_mapping[self.expert_mode_combo.currentData()])
+        self._update_config('Interface', 'Language', self.language_combo.currentData())
 
-        with open(constants.CONFIG_FILENAME, 'w') as cfg_file:
+        with open(constants.CONFIG_FILENAME, 'w', encoding='utf-8') as cfg_file:
             self.cfg.write(cfg_file)
 
         try:
@@ -128,6 +143,7 @@ class SettingsWindow(QWidget):
 
         if is_expert_mode_changed:
             self.core.main_window.reload_menu_bar()
+        if is_expert_mode_changed or is_language_changed:
             self._show_restart_required_message()
 
         self._close_window()
@@ -139,17 +155,19 @@ class SettingsWindow(QWidget):
         self.cfg.set(section, option, value)
 
     def _refresh_instrument_list(self):
-        self.core.tone.synthesizer_model = self.synthesizer_model_combo.currentText()
+        self.core.tone.configure_model(self.synthesizer_model_combo.currentData())
         self.core.main_window.central_widget.populate_instrument_list()
+        self.core.main_window.central_widget.redraw_main_params_panel()
+        self.core.main_window.central_widget.redraw_advanced_params_panel()
 
     def _show_restart_required_message(self):
         """Show a message box indicating restart is required."""
         message_box = QMessageBox(self)
         message_box.setIcon(QMessageBox.Information)
-        message_box.setWindowTitle("Restart Required")
-        message_box.setText("Changes to Expert Mode will take effect after restarting the application.")
+        message_box.setWindowTitle(tr("Restart Required"))
+        message_box.setText(tr("Changes to language or Expert Mode will take effect after restarting the application."))
         message_box.setStandardButtons(QMessageBox.Ok)
-        message_box.exec_()
+        message_box.exec()
 
     def _close_window(self):
         """Close and clean up the settings window."""

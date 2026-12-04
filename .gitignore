@@ -1,0 +1,9 @@
+.venv/
+venv/
+.runtime/
+__pycache__/
+*.pyc
+*.qm
+config.cfg
+dist/
+registros/

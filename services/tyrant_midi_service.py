@@ -10,6 +10,7 @@ import struct
 import time
 
 from services.midi_service import MidiService  # RtMidi has been replaced with the existing MidiService
+from utils.utils import int_to_lsb_msb
 
 have_got_ack = False
 have_got_ess = False
@@ -51,7 +52,7 @@ class TyrantMidiService:
 
         # Get MIDI ports and replace callback (callback is used instead of MidiIn.get_message())
         midi_in, midi_out = MidiService.get_instance().provide_midi_ports()
-        midi_in.set_callback(self.process_message)
+        midi_in.callback = self.process_message
 
         y = []
 
@@ -373,7 +374,7 @@ class TyrantMidiService:
         if self.IS_DEBUG_MODE:
             print("Parameter {0} ([{1},{2}])".format(parameter, block1, block0))
             print(f"packet: {packet.hex()}")
-        midi_out.send_message(bytearray(packet))
+        midi_out.send_message(list(packet))
         time.sleep(0.01)
 
         # Decode the response. Value of "length" determines whether to regard it as a string or a number.
@@ -425,21 +426,21 @@ class TyrantMidiService:
 
         # Get MIDI ports and replace callback
         midi_in, midi_out = MidiService.get_instance().provide_midi_ports()
-        midi_in.set_callback(self.process_message)
+        midi_in.callback = self.process_message
 
         # Send SBS (Start Bulk Send) command and wait for ACK
         sbs_packet = self.make_packet(command=8, sub_command=2)
         if self.IS_DEBUG_MODE:
             print(f"SBS packet: {sbs_packet.hex()}")
         have_got_ack = False
-        midi_out.send_message(bytearray(sbs_packet))
+        midi_out.send_message(list(sbs_packet))
         self.wait_for_ack()
 
         # Send HBR command
         hbr_packet = self.make_packet(command=4, parameter_set=param_set, category=category, memory=memory)
         if self.IS_DEBUG_MODE:
             print(f"HBR packet: {hbr_packet.hex()}")
-        midi_out.send_message(bytearray(hbr_packet))
+        midi_out.send_message(list(hbr_packet))
 
         have_got_ess = False
 
@@ -449,13 +450,13 @@ class TyrantMidiService:
             pkt = self.make_packet(parameter_set=param_set, category=category, memory=memory, command=0x0A)
             if self.IS_DEBUG_MODE:
                 print(f"packet: {pkt.hex()}")
-            midi_out.send_message(bytearray(pkt))
+            midi_out.send_message(list(pkt))
 
         # Send EBS (End Bulk Send) - No ACK expected
         esb_packet = self.make_packet(parameter_set=param_set, category=category, memory=memory, command=0x0E)
         if self.IS_DEBUG_MODE:
             print(f"ESB packet: {esb_packet.hex()}")
-        midi_out.send_message(bytearray(esb_packet))
+        midi_out.send_message(list(esb_packet))
         time.sleep(0.3)
         return total_rxed
 
@@ -478,14 +479,14 @@ class TyrantMidiService:
 
         # Get MIDI ports and replace callback
         midi_in, midi_out = MidiService.get_instance().provide_midi_ports()
-        midi_in.set_callback(self.process_message)
+        midi_in.callback = self.process_message
 
         # Send SBS (Start Bulk Send) command and wait for ACK
         sbs_packet = self.make_packet(command=8, sub_command=3)
         if self.IS_DEBUG_MODE:
             print(f"> SBS Packet: {sbs_packet.hex(' ').upper()}")
         have_got_ack = False
-        midi_out.send_message(bytearray(sbs_packet))
+        midi_out.send_message(list(sbs_packet))
         self.wait_for_ack()
 
         # Send data in chunks of up to 0x80 bytes
@@ -503,7 +504,7 @@ class TyrantMidiService:
             if self.IS_DEBUG_MODE:
                 print(f"> Data Packet (offset {i}): {data_packet.hex(' ').upper()}")
             have_got_ack = False
-            midi_out.send_message(bytearray(data_packet))
+            midi_out.send_message(list(data_packet))
             self.wait_for_ack()
 
             i += len_remaining
@@ -512,14 +513,14 @@ class TyrantMidiService:
         ess_packet = self.make_packet(parameter_set=param_set, category=category, memory=memory, command=0xD)
         if self.IS_DEBUG_MODE:
             print(f"> ESS Packet: {ess_packet.hex(' ').upper()}")
-        midi_out.send_message(bytearray(ess_packet))
+        midi_out.send_message(list(ess_packet))
         time.sleep(0.3)
 
         # Send EBS (End Bulk Send) - No ACK expected
         ebs_packet = self.make_packet(parameter_set=param_set, category=category, memory=memory, command=0xE)
         if self.IS_DEBUG_MODE:
             print(f"> EBS Packet: {ebs_packet.hex(' ').upper()}")
-        midi_out.send_message(bytearray(ebs_packet))
+        midi_out.send_message(list(ebs_packet))
         time.sleep(0.3)
 
     def make_packet(self, tx=False, category=30, memory=1, parameter_set=0,
@@ -560,7 +561,9 @@ class TyrantMidiService:
                 block = [0, 0, 0, 0]
             for blk in block:
                 packet += struct.pack('<BB', blk % 128, blk // 128)
-            packet += struct.pack('<BBHH', parameter % 128, parameter // 128, index, length - 1)
+            packet += struct.pack('<BB', parameter % 128, parameter // 128)
+            packet += bytes.fromhex(int_to_lsb_msb(index))
+            packet += bytes.fromhex(int_to_lsb_msb(length - 1))
 
         if tx:
             packet += data
@@ -583,7 +586,6 @@ class TyrantMidiService:
             time.sleep(0.02)
 
     def process_message(self, message, _):
-        message, deltatime = message
         if self.IS_DEBUG_MODE:
             print(f"MIDI IN message: {message}")
         self.parse_response(bytes(message))
@@ -600,6 +602,8 @@ class TyrantMidiService:
         in_packet = bool(so_far)  # Determine if already in a packet
 
         for byte in data:
+            if byte >= 0xF8:
+                continue  # MIDI real-time messages can be interleaved within SysEx.
             if in_packet:
                 if byte == 0xF7:  # End of SYSEX packet
                     so_far += b'\xF7'
@@ -682,6 +686,8 @@ class TyrantMidiService:
         Encode to MIDI "7-bit format", which requires the MSb of each byte to be zero.
         """
 
+        if not b:
+            return b''
         r = 0  # remainder
         n = 0  # position of split
         i = 0  # pointer to input
@@ -838,7 +844,7 @@ class TyrantMidiService:
             raise ValueError("Expected a bytes object")
 
         # Check for the expected start and end markers
-        if not y.startswith(b'CT-X') or not y.endswith(b'EODA'):
+        if len(y) < 36 or not y.startswith(b'CT-X') or not y.endswith(b'EODA'):
             raise ValueError("Invalid tone file format")
 
         # Remove the 'EODA' footer before proceeding
@@ -850,14 +856,16 @@ class TyrantMidiService:
             raise ValueError("Invalid tone file format: missing TONH")
 
         # Unpack the 3 integers (we expect CRC, length, and 0) from the "TONH" section
-        crc, length, _ = struct.unpack('<3I', y[offset + 4:offset + 16])  # Unpacking 3 integers
+        _, crc, length = struct.unpack('<3I', y[offset + 4:offset + 16])
 
         # Now extract the actual data
         actual_data = y[offset + 16:offset + 16 + length]
 
         # Enforce exact file length (without 'EODA')
         expected_length = 0x1C8  # 456 bytes
-        if len(actual_data) != expected_length:
-            raise ValueError(f"Invalid tone file length: expected {expected_length} bytes, got {len(y)} bytes")
+        if length != expected_length or len(y) != offset + 16 + length or len(actual_data) != expected_length:
+            raise ValueError(f"Invalid tone file length: expected {expected_length} data bytes")
+        if binascii.crc32(actual_data) != crc:
+            raise ValueError("Invalid tone file checksum")
 
         return bytearray(actual_data)
